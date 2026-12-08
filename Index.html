@@ -1,0 +1,3756 @@
+Below is a complete, ready-to-run 3D & Augmented Reality Restaurant Menu website
+built specifically around every dish, variant, description, icon, and price from
+your PLATES menu image.
+
+What’s Preserved & Built From Your Menu Image
+
+All 11 dishes from your menu are included verbatim (including exact dish names
+such as Chipotle Quesedilla, descriptions, variant prices like Veg: 345,
+Paneer: 345 | Mushroom: 375, American Hot Sauce | Korean Gochujang Sauce,
+dietary/spice/chef icons, and the footer notice We levy a 7% service charge |
+GST extra as applicable):
+
+1.  Oven Fresh Pita & Hummus (Veg: 345) — Swirled hummus bowl with olive oil,
+    paprika & whole chickpeas + 6 oven-blistered pita triangles.
+2.  Thai Basil Chilli (Paneer: 345 | Mushroom: 375) — Wok-tossed paneer cubes or
+    meaty mushrooms with Thai basil, bird's eye chillies & garlic. (Switching
+    variant updates the 3D dish live.)
+3.  Lettuce Fills (Paneer: 345 | Chicken: 395) — Crisp lettuce cups filled with
+    Asian-glazed paneer or chicken, julienned veg & sesame + dipping bowl.
+4.  Chipotle Quesedilla (Veg: 395 | Chicken: 425) — Char-grilled tortilla wedges
+    stuffed with melted cheese, bell peppers & chipotle spices + salsa & crema.
+5.  Stir-Fried Quinoa (Veg: 395 | Chicken: 425) — Tri-color fluffy quinoa bowl
+    with seasonal vegetables, herbs & optional grilled chicken.
+6.  Rangoon Wonton (Veg: 345 | Chicken: 395) — 6 golden pinched crispy wontons
+    with cream cheese center + sweet chilli dip.
+7.  Vietnamese Grill Chicken (Chicken: 395) — 4 Hanoi-spiced charred chicken
+    skewers on bamboo sticks with pickled slaw, lime & dipping sauce.
+8.  Chicken Wings (Chicken: 375 — American Hot Sauce | Korean Gochujang Sauce)
+    — 6 crispy glazed wings; switching sauce swaps buffalo glaze + ranch/celery
+    vs. dark gochujang glaze + sesame/scallions.
+9.  Bangkok Chicken (Chicken: 395) — Crispy golden chicken bites tossed with
+    fried basil leaves, lemongrass rings & Thai ginger.
+10. Fish & Chips (Fish: 475) — Golden beer-battered fillet, thick-cut chips,
+    tartar sauce ramekin & lemon wedge.
+11. Soy Garlic Prawns (Prawns: 525) — Curved tail-on tiger prawns in glossy
+    soy-garlic glaze with caramelized garlic chips & herbs.
+
+Project Structure
+
+Save these 6 files in the same folder:
+
+  - index.html
+  - styles.css
+  - menu-data.js
+  - food-models.js
+  - ar-fallback.js
+  - app.js
+
+1. index.html
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0a09" />
+  <title>PLATES · 3D &amp; Augmented Reality Menu</title>
+
+  <!-- Luxury Culinary Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Three.js Import Map (0.172.0) -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.172.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.172.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <!-- Google <model-viewer> v4.4.0 (WebXR, Scene Viewer, Apple Quick Look) -->
+  <script
+    type="module"
+    src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.4.0/model-viewer.min.js"
+  ></script>
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Warm Ambient Lighting -->
+  <div class="ambient-glow ambient-glow--top" aria-hidden="true"></div>
+  <div class="ambient-glow ambient-glow--bottom" aria-hidden="true"></div>
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="brand-emblem" aria-hidden="true">✦</span>
+        <div>
+          <h1 class="brand-name">PLATES</h1>
+          <p class="brand-tagline">Spatial Culinary Menu · True-to-Scale 3D &amp; AR</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <span class="badge-live" title="All dishes are built at 1:1 physical serving dimensions">
+          <span class="dot"></span> 1:1 Real Size
+        </span>
+        <button id="owner-btn" class="btn btn-ghost btn-sm" type="button">
+          Owner Studio
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero container">
+    <div class="hero-content">
+      <p class="eyebrow">Plates · Augmented Reality Experience</p>
+      <h2 class="hero-title">
+        Preview every dish on your table <span class="gold-italic">at true serving size.</span>
+      </h2>
+      <p class="hero-subtitle">
+        Explore all 11 signature plates in 360° studio 3D, switch protein or sauce preparations,
+        and place each plate directly onto your dining table using your phone camera.
+      </p>
+    </div>
+  </section>
+
+  <!-- Sticky Search & Category Filter Bar -->
+  <section class="controls-bar" aria-label="Menu search and filters">
+    <div class="container controls-inner">
+      <div class="search-box">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-3.5-3.5" />
+        </svg>
+        <input
+          id="search-input"
+          type="search"
+          placeholder="Search plates, ingredients, sauces (e.g. basil, paneer, gochujang)..."
+          autocomplete="off"
+        />
+        <button id="clear-search" class="clear-search hidden" type="button" aria-label="Clear search">
+          &times;
+        </button>
+      </div>
+
+      <div id="category-pills" class="category-pills" role="tablist" aria-label="Plate categories"></div>
+    </div>
+  </section>
+
+  <!-- Menu Grid -->
+  <main class="container menu-section">
+    <div class="menu-meta">
+      <p id="results-count" class="results-count">Showing 11 plates</p>
+      <p class="legend-strip">
+        <span class="legend-item"><i class="ico ico-veg">🌿</i> Veg</span>
+        <span class="legend-item"><i class="ico ico-healthy">💚</i> Wholesome</span>
+        <span class="legend-item"><i class="ico ico-spicy">🌶️</i> Spicy</span>
+        <span class="legend-item"><i class="ico ico-chef">🍽️</i> Chef's Pick</span>
+      </p>
+    </div>
+
+    <div id="menu-grid" class="menu-grid"></div>
+
+    <div id="empty-state" class="empty-state hidden">
+      <p>No plates match your search or category filter.</p>
+      <button id="reset-filters-btn" class="btn btn-gold" type="button">Show All Plates</button>
+    </div>
+
+    <!-- Exact Legal / Service Note from Menu Image -->
+    <footer class="menu-footer-note">
+      <p>We levy a 7% service charge &nbsp;|&nbsp; GST extra as applicable</p>
+    </footer>
+  </main>
+
+  <!-- 3D & AR Viewer Modal -->
+  <div id="ar-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-dish-title">
+    <div id="modal-backdrop" class="modal-backdrop"></div>
+
+    <div class="modal-sheet">
+      <button id="close-modal-btn" class="modal-close" type="button" aria-label="Return to menu">
+        &times;
+      </button>
+
+      <!-- Left / Top: 3D Studio + Native WebXR/QuickLook + Camera AR Fallback -->
+      <div class="viewer-stage">
+        <div id="mv-wrapper" class="mv-wrapper">
+          <model-viewer
+            id="dish-model-viewer"
+            ar
+            ar-modes="webxr scene-viewer quick-look"
+            ar-scale="fixed"
+            ar-placement="floor"
+            camera-controls
+            touch-action="pan-y"
+            shadow-intensity="1.25"
+            shadow-softness="0.88"
+            exposure="1.08"
+            tone-mapping="aces"
+            environment-image="neutral"
+            interpolation-decay="110"
+            camera-orbit="26deg 56deg 112%"
+            min-camera-orbit="auto 8deg 58%"
+            max-camera-orbit="auto 88deg 220%"
+            alt="3D Dish Model"
+          >
+            <!-- Programmatically triggered by our custom AR button -->
+            <button slot="ar-button" class="hidden" aria-hidden="true"></button>
+
+            <!-- WebXR In-Browser DOM Overlay -->
+            <div id="ar-overlay-ui" class="ar-dom-overlay">
+              <div class="ar-overlay-top">
+                <div class="ar-overlay-chip">
+                  <span id="ar-overlay-title">Dish</span>
+                  <span id="ar-overlay-dims" class="mono">26 cm</span>
+                </div>
+                <button id="ar-exit-btn" class="ar-exit-btn" type="button">Exit AR</button>
+              </div>
+              <div id="ar-overlay-hint" class="ar-overlay-hint">
+                Point your phone at a flat dining table to anchor the plate at real 1:1 scale.
+              </div>
+            </div>
+          </model-viewer>
+
+          <!-- Dimension Guide Badge -->
+          <div id="scale-mat-overlay" class="scale-mat-overlay hidden">
+            <span id="scale-mat-label" class="mono">Plate: 27.0 × 21.0 cm</span>
+          </div>
+
+          <!-- Lazy Loading Overlay -->
+          <div id="mv-loading" class="mv-loading hidden">
+            <div class="spinner"></div>
+            <p>Generating 1:1 3D dish &amp; textures…</p>
+          </div>
+
+          <!-- Camera Angle Toolbar -->
+          <div class="viewer-toolbar">
+            <div class="preset-group" role="group" aria-label="Viewing angles">
+              <button id="cam-preset-dining" class="tool-btn active" type="button">3/4 View</button>
+              <button id="cam-preset-top" class="tool-btn" type="button">Top-Down</button>
+              <button id="cam-preset-side" class="tool-btn" type="button">Side</button>
+            </div>
+            <div class="preset-group">
+              <button id="btn-auto-rotate" class="tool-btn" type="button">360° Spin</button>
+              <button id="scale-mat-toggle" class="tool-btn" type="button">Size Guide</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Camera AR Fallback (for browsers without WebXR/Quick Look) -->
+        <div id="cam-ar-view" class="cam-ar-view hidden">
+          <video id="cam-video" class="cam-video" playsinline muted autoplay></video>
+          <canvas id="cam-canvas" class="cam-canvas"></canvas>
+
+          <div id="cam-ar-reticle" class="cam-ar-hud">
+            <div class="cam-hud-top">
+              <span class="cam-badge"><span class="dot"></span> Live Table Camera AR</span>
+              <span id="cam-scale-badge" class="cam-badge mono">1:1 Locked</span>
+              <button id="cam-close-btn" class="ar-exit-btn" type="button">Back to 3D</button>
+            </div>
+
+            <div class="cam-hud-bottom">
+              <p class="cam-instruction">
+                Aim at your table. Drag to position or rotate; scroll/pinch to adjust depth.
+              </p>
+              <div class="cam-controls-row">
+                <button id="cam-mode-move" class="tool-btn active" type="button">Move on Table</button>
+                <button id="cam-mode-rotate" class="tool-btn" type="button">Rotate 360°</button>
+                <button id="cam-reset-pos" class="tool-btn" type="button">Re-Center</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="cam-ar-error" class="cam-ar-error hidden">
+            <div class="cam-error-card">
+              <h4 id="cam-ar-error-title">Camera Permission Needed</h4>
+              <p id="cam-ar-error-msg">
+                Allow camera access over HTTPS to project this dish onto your table.
+              </p>
+              <div class="cam-error-actions">
+                <button id="cam-retry-btn" class="btn btn-gold btn-sm" type="button">Retry Camera</button>
+                <button id="cam-back-3d-btn" class="btn btn-ghost btn-sm" type="button">
+                  Return to 3D View
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right / Bottom: Culinary Details & AR Launch -->
+      <aside class="viewer-details">
+        <div class="details-scroll">
+          <div class="details-header">
+            <span id="modal-dish-category" class="dish-category-tag">PLATES</span>
+            <span id="modal-dish-icons" class="dish-icons-inline"></span>
+          </div>
+
+          <h3 id="modal-dish-title" class="details-title">Dish Name</h3>
+          <p id="modal-dish-desc" class="details-desc"></p>
+
+          <!-- Interactive Variant Switcher (e.g. Paneer / Mushroom, American / Korean Gochujang) -->
+          <div id="modal-variant-block" class="variant-block">
+            <span class="variant-label">Select Preparation / Variant</span>
+            <div id="modal-variant-pills" class="variant-pills"></div>
+          </div>
+
+          <div class="ingredients-block">
+            <h4>Ingredients &amp; Plating</h4>
+            <ul id="modal-dish-ingredients" class="ingredients-list"></ul>
+          </div>
+
+          <!-- Real-World Serving Size Readout -->
+          <div class="dimensions-card">
+            <div class="dimensions-header">
+              <span>True Serving Dimensions</span>
+              <label class="toggle-switch" title="Lock AR scale to 1:1 or allow pinch-to-resize">
+                <input id="ar-scale-lock" type="checkbox" checked />
+                <span>Lock 1:1 Size</span>
+              </label>
+            </div>
+            <div class="dimensions-grid">
+              <div>
+                <small>Plate / Platter</small>
+                <strong id="modal-dim-plate" class="mono">27 × 21 cm</strong>
+              </div>
+              <div>
+                <small>Food Profile</small>
+                <strong id="modal-dim-food" class="mono">22 × 16 × 4 cm</strong>
+              </div>
+              <div>
+                <small>Est. Portion</small>
+                <strong id="modal-dim-weight" class="mono">310 g</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="details-actions">
+          <div class="modal-price-row">
+            <span class="price-caption">Menu Price</span>
+            <strong id="modal-dish-price" class="dish-price-lg">₹345</strong>
+          </div>
+
+          <button id="btn-trigger-ar" class="btn btn-gold btn-lg btn-full" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3" />
+              <path d="M12 7.5 16.5 10v4.5L12 17l-4.5-2.5V10L12 7.5Z" />
+              <path d="M12 12v5M12 12l4.5-2M12 12 7.5 10" />
+            </svg>
+            View in AR (Place on Table)
+          </button>
+
+          <div class="secondary-action-row">
+            <button id="btn-live-cam-ar" class="btn btn-ghost btn-sm" type="button">
+              Live Camera AR
+            </button>
+            <button id="btn-return-menu" class="btn btn-ghost btn-sm" type="button">
+              Back to Menu
+            </button>
+          </div>
+          <p id="ar-capability-hint" class="ar-capability-hint"></p>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Restaurant Owner Studio Drawer (Edit real dimensions or link custom GLB/USDZ scans) -->
+  <div id="owner-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="owner-title">
+    <div id="owner-backdrop" class="modal-backdrop"></div>
+    <div class="owner-sheet">
+      <div class="owner-header">
+        <div>
+          <h3 id="owner-title">Owner Calibration Studio</h3>
+          <p>Fine-tune real plate dimensions (cm), portion weights, or attach scanned .glb / .usdz assets.</p>
+        </div>
+        <button id="close-owner-btn" class="modal-close static" type="button" aria-label="Close">&times;</button>
+      </div>
+
+      <form id="owner-form" class="owner-form">
+        <div class="form-row">
+          <label>
+            Select Plate to Calibrate
+            <select id="owner-dish-select"></select>
+          </label>
+          <label>
+            Portion Weight (g)
+            <input id="owner-weight" type="number" min="50" max="2000" step="5" required />
+          </label>
+        </div>
+
+        <div class="form-row-3">
+          <label>
+            Plate Width / Ø (cm)
+            <input id="owner-plate-w" type="number" min="10" max="50" step="0.5" required />
+          </label>
+          <label>
+            Plate Depth (cm)
+            <input id="owner-plate-d" type="number" min="10" max="50" step="0.5" required />
+          </label>
+          <label>
+            Food Height (cm)
+            <input id="owner-food-h" type="number" min="1" max="20" step="0.5" required />
+          </label>
+        </div>
+
+        <div class="form-row">
+          <label>
+            Custom .GLB URL (optional photogrammetry scan)
+            <input id="owner-glb-url" type="url" placeholder="https://.../dish.glb" />
+          </label>
+          <label>
+            Custom .USDZ URL (optional iOS Quick Look)
+            <input id="owner-usdz-url" type="url" placeholder="https://.../dish.usdz" />
+          </label>
+        </div>
+
+        <div class="owner-actions">
+          <button id="owner-export-glb" class="btn btn-ghost btn-sm" type="button">
+            Download Dish .GLB
+          </button>
+          <button id="owner-export-usdz" class="btn btn-ghost btn-sm" type="button">
+            Download Dish .USDZ
+          </button>
+          <span class="spacer"></span>
+          <button id="owner-reset-btn" class="btn btn-ghost btn-sm" type="button">Reset Defaults</button>
+          <button class="btn btn-gold btn-sm" type="submit">Save Calibration</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
+
+2. styles.css
+
+:root {
+  --bg: #0b0a09;
+  --bg-elevated: #141210;
+  --glass: rgba(22, 19, 16, 0.78);
+  --glass-border: rgba(214, 178, 110, 0.2);
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --gold: #d6b26e;
+  --gold-bright: #eccd92;
+  --gold-dim: rgba(214, 178, 110, 0.14);
+  --text: #f5efe6;
+  --text-muted: #b0a699;
+  --text-soft: #7f766a;
+  --green: #69c983;
+  --red: #eb6f5b;
+  --radius-lg: 22px;
+  --radius-md: 14px;
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+  --shadow-card: 0 22px 48px rgba(0, 0, 0, 0.45);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(circle at 50% -10%, #1e1812 0%, var(--bg) 52%);
+  color: var(--text);
+  font-family: var(--font-sans);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+
+.container {
+  width: min(1240px, 100% - 2rem);
+  margin-inline: auto;
+}
+
+/* Ambient Warm Restaurant Lighting */
+.ambient-glow {
+  position: fixed;
+  pointer-events: none;
+  z-index: -1;
+  border-radius: 50%;
+  filter: blur(115px);
+}
+
+.ambient-glow--top {
+  width: 540px;
+  height: 320px;
+  top: -120px;
+  right: 8%;
+  background: rgba(214, 178, 110, 0.14);
+}
+
+.ambient-glow--bottom {
+  width: 460px;
+  height: 360px;
+  bottom: -140px;
+  left: -80px;
+  background: rgba(168, 92, 48, 0.12);
+}
+
+/* Header */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  background: rgba(11, 10, 9, 0.78);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.85rem;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.brand-emblem {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(214, 178, 110, 0.25), rgba(214, 178, 110, 0.04));
+  border: 1px solid var(--glass-border);
+  color: var(--gold-bright);
+  font-size: 1.1rem;
+}
+
+.brand-name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.48rem;
+  letter-spacing: 0.16em;
+  font-weight: 600;
+  line-height: 1.05;
+}
+
+.brand-tagline {
+  margin: 0.1rem 0 0;
+  font-size: 0.72rem;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.badge-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.38rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  color: var(--gold-bright);
+  background: var(--gold-dim);
+  border: 1px solid var(--glass-border);
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 8px var(--green);
+}
+
+/* Hero */
+.hero {
+  padding-block: 2.3rem 1.4rem;
+}
+
+.hero-content {
+  max-width: 760px;
+}
+
+.eyebrow {
+  margin: 0 0 0.5rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gold);
+  font-weight: 600;
+}
+
+.hero-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.1rem, 4.6vw, 3.6rem);
+  font-weight: 600;
+  line-height: 1.06;
+}
+
+.gold-italic {
+  color: var(--gold-bright);
+  font-style: italic;
+  font-weight: 500;
+}
+
+.hero-subtitle {
+  margin: 0.9rem 0 0;
+  color: var(--text-muted);
+  font-size: 0.98rem;
+  max-width: 65ch;
+}
+
+/* Filter Controls */
+.controls-bar {
+  position: sticky;
+  top: 69px;
+  z-index: 35;
+  padding-block: 0.85rem;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  background: rgba(11, 10, 9, 0.82);
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.controls-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+}
+
+.search-box {
+  position: relative;
+  flex: 1 1 280px;
+  max-width: 440px;
+}
+
+.search-icon {
+  position: absolute;
+  left: 0.9rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 17px;
+  height: 17px;
+  color: var(--text-soft);
+}
+
+.search-box input {
+  width: 100%;
+  padding: 0.7rem 2.3rem 0.7rem 2.55rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.88rem;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.search-box input:focus {
+  outline: none;
+  border-color: var(--gold);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.clear-search {
+  position: absolute;
+  right: 0.7rem;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+
+.category-pills {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+
+.category-pills::-webkit-scrollbar {
+  display: none;
+}
+
+.cat-pill {
+  white-space: nowrap;
+  border: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-muted);
+  border-radius: 999px;
+  padding: 0.48rem 0.95rem;
+  font-size: 0.81rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.cat-pill:hover {
+  color: var(--text);
+  border-color: var(--glass-border);
+}
+
+.cat-pill.active {
+  background: linear-gradient(135deg, #e7c686, #c69a4b);
+  color: #161109;
+  border-color: transparent;
+  font-weight: 600;
+}
+
+/* Menu Grid */
+.menu-section {
+  padding-block: 1.4rem 3.8rem;
+}
+
+.menu-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1.15rem;
+}
+
+.results-count {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--text-soft);
+}
+
+.legend-strip {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.ico {
+  font-style: normal;
+  font-size: 0.88rem;
+}
+
+.menu-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 1.35rem;
+}
+
+/* Dish Card */
+.dish-card {
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(165deg, rgba(28, 24, 20, 0.94), rgba(16, 14, 12, 0.96));
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+  transition: transform 0.28s ease, border-color 0.28s ease;
+  animation: fadeUp 0.38s ease both;
+}
+
+.dish-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--glass-border);
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.dish-thumb-wrap {
+  position: relative;
+  aspect-ratio: 16 / 10.6;
+  background: radial-gradient(circle at 50% 42%, #29221a 0%, #100e0c 78%);
+  overflow: hidden;
+}
+
+.dish-thumb-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  opacity: 0;
+  transition: opacity 0.4s ease, transform 0.45s ease;
+}
+
+.dish-thumb-img.loaded {
+  opacity: 1;
+}
+
+.dish-card:hover .dish-thumb-img.loaded {
+  transform: scale(1.035);
+}
+
+.thumb-placeholder {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 0.78rem;
+  color: var(--text-soft);
+  letter-spacing: 0.06em;
+}
+
+.thumb-top-badges {
+  position: absolute;
+  top: 0.7rem;
+  left: 0.7rem;
+  right: 0.7rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.5rem;
+  pointer-events: none;
+}
+
+.badge-icons {
+  display: inline-flex;
+  gap: 0.3rem;
+  padding: 0.24rem 0.5rem;
+  border-radius: 999px;
+  background: rgba(12, 10, 9, 0.72);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 0.85rem;
+}
+
+.badge-dim {
+  padding: 0.25rem 0.58rem;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--gold-bright);
+  background: rgba(12, 10, 9, 0.76);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--glass-border);
+}
+
+.dish-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 1.1rem 1.18rem 1.2rem;
+}
+
+.dish-title-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.dish-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.48rem;
+  font-weight: 600;
+  line-height: 1.12;
+  color: var(--text);
+}
+
+.dish-desc {
+  margin: 0.42rem 0 0.8rem;
+  color: var(--text-muted);
+  font-size: 0.86rem;
+  line-height: 1.45;
+}
+
+.dish-subnote {
+  margin: -0.4rem 0 0.75rem;
+  font-size: 0.77rem;
+  font-style: italic;
+  color: var(--gold);
+}
+
+.card-variants {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.42rem;
+  margin-top: auto;
+  margin-bottom: 0.9rem;
+}
+
+.variant-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.34rem 0.68rem;
+  border-radius: 9px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.variant-chip strong {
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+}
+
+.variant-chip.active {
+  border-color: var(--gold);
+  background: var(--gold-dim);
+  color: var(--gold-bright);
+}
+
+.variant-chip.active strong {
+  color: var(--gold-bright);
+}
+
+.dish-card-actions {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.55rem;
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 0.88rem;
+  padding: 0.7rem 1.05rem;
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+}
+
+.btn svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+
+.btn-gold {
+  background: linear-gradient(135deg, #eccd92, #c79a48);
+  color: #161108;
+  box-shadow: 0 8px 22px rgba(214, 178, 110, 0.22);
+}
+
+.btn-gold:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 12px 28px rgba(214, 178, 110, 0.34);
+}
+
+.btn-ghost {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: var(--border-subtle);
+  color: var(--text);
+}
+
+.btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: var(--glass-border);
+}
+
+.btn-sm {
+  padding: 0.48rem 0.85rem;
+  font-size: 0.79rem;
+  border-radius: 10px;
+}
+
+.btn-lg {
+  padding: 0.9rem 1.2rem;
+  font-size: 0.95rem;
+}
+
+.btn-full {
+  width: 100%;
+}
+
+/* Footer Service Charge Notice */
+.menu-footer-note {
+  margin-top: 2.6rem;
+  padding-top: 1.3rem;
+  border-top: 1px solid var(--border-subtle);
+  text-align: center;
+  font-size: 0.84rem;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.empty-state {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: var(--text-muted);
+}
+
+/* Modal */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+}
+
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(5, 4, 4, 0.82);
+  backdrop-filter: blur(12px);
+}
+
+.modal-sheet {
+  position: relative;
+  z-index: 2;
+  width: min(1140px, 100%);
+  height: min(88vh, 770px);
+  display: grid;
+  grid-template-columns: 1.32fr 0.92fr;
+  border-radius: 24px;
+  overflow: hidden;
+  background: #12100e;
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 32px 90px rgba(0, 0, 0, 0.72);
+  animation: modalIn 0.26s ease;
+}
+
+@keyframes modalIn {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.modal-close {
+  position: absolute;
+  top: 0.85rem;
+  right: 0.85rem;
+  z-index: 20;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(14, 12, 10, 0.78);
+  color: var(--text);
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.modal-close.static {
+  position: static;
+}
+
+/* 3D Stage */
+.viewer-stage {
+  position: relative;
+  background: radial-gradient(circle at 50% 45%, #2a2219 0%, #0d0b09 80%);
+  min-height: 360px;
+}
+
+.mv-wrapper,
+#dish-model-viewer {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+#dish-model-viewer {
+  --poster-color: transparent;
+}
+
+.mv-loading {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  background: rgba(13, 11, 9, 0.76);
+  backdrop-filter: blur(8px);
+  color: var(--text-muted);
+  font-size: 0.86rem;
+}
+
+.spinner {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(214, 178, 110, 0.25);
+  border-top-color: var(--gold-bright);
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.scale-mat-overlay {
+  position: absolute;
+  top: 0.9rem;
+  left: 0.9rem;
+  z-index: 9;
+  padding: 0.36rem 0.75rem;
+  border-radius: 999px;
+  background: rgba(12, 10, 9, 0.75);
+  border: 1px solid var(--glass-border);
+  color: var(--gold-bright);
+  font-size: 0.74rem;
+}
+
+.viewer-toolbar {
+  position: absolute;
+  left: 0.85rem;
+  right: 0.85rem;
+  bottom: 0.85rem;
+  z-index: 9;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.45rem;
+}
+
+.preset-group {
+  display: flex;
+  gap: 0.3rem;
+  padding: 0.26rem;
+  border-radius: 999px;
+  background: rgba(12, 10, 9, 0.72);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.tool-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  border-radius: 999px;
+  padding: 0.34rem 0.68rem;
+  font-size: 0.74rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.tool-btn.active {
+  background: var(--gold);
+  color: #161108;
+  font-weight: 600;
+}
+
+/* WebXR DOM Overlay */
+.ar-dom-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  padding: 1.2rem;
+  pointer-events: none;
+}
+
+model-viewer[ar-status="session-started"] .ar-dom-overlay {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.ar-overlay-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  pointer-events: auto;
+}
+
+.ar-overlay-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: 999px;
+  background: rgba(12, 10, 9, 0.76);
+  border: 1px solid var(--glass-border);
+  color: var(--text);
+  font-size: 0.84rem;
+}
+
+.ar-exit-btn {
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(18, 15, 13, 0.86);
+  color: var(--text);
+  padding: 0.5rem 0.95rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ar-overlay-hint {
+  align-self: center;
+  max-width: 420px;
+  text-align: center;
+  padding: 0.6rem 1rem;
+  border-radius: 14px;
+  background: rgba(12, 10, 9, 0.74);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 0.82rem;
+  color: var(--text);
+}
+
+/* Live Camera AR Fallback */
+.cam-ar-view {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  background: #000;
+}
+
+.cam-video,
+.cam-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.cam-video {
+  object-fit: cover;
+}
+
+.cam-canvas {
+  touch-action: none;
+}
+
+.cam-ar-hud {
+  position: absolute;
+  inset: 0;
+  padding: 0.9rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.cam-hud-top,
+.cam-hud-bottom {
+  pointer-events: auto;
+}
+
+.cam-hud-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+}
+
+.cam-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.38rem 0.72rem;
+  border-radius: 999px;
+  background: rgba(12, 10, 9, 0.76);
+  border: 1px solid var(--glass-border);
+  font-size: 0.75rem;
+  color: var(--gold-bright);
+}
+
+.cam-hud-bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.cam-instruction {
+  margin: 0;
+  padding: 0.4rem 0.8rem;
+  border-radius: 10px;
+  background: rgba(12, 10, 9, 0.74);
+  font-size: 0.76rem;
+  color: var(--text);
+  text-align: center;
+}
+
+.cam-controls-row {
+  display: flex;
+  gap: 0.35rem;
+  padding: 0.28rem;
+  border-radius: 999px;
+  background: rgba(12, 10, 9, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.cam-ar-error {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1.2rem;
+  background: rgba(10, 9, 8, 0.88);
+}
+
+.cam-error-card {
+  max-width: 360px;
+  padding: 1.3rem;
+  border-radius: 18px;
+  background: #171411;
+  border: 1px solid var(--glass-border);
+  text-align: center;
+}
+
+.cam-error-card h4 {
+  margin: 0 0 0.45rem;
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+}
+
+.cam-error-card p {
+  margin: 0 0 1rem;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.cam-error-actions {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+/* Details Pane */
+.viewer-details {
+  display: flex;
+  flex-direction: column;
+  background: #151210;
+  border-left: 1px solid var(--border-subtle);
+  overflow: hidden;
+}
+
+.details-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1.45rem 1.45rem 1rem;
+}
+
+.details-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-right: 2.2rem;
+}
+
+.dish-category-tag {
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold);
+  font-weight: 600;
+}
+
+.details-title {
+  margin: 0.45rem 0 0;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  line-height: 1.06;
+}
+
+.details-desc {
+  margin: 0.55rem 0 1rem;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.variant-block {
+  margin-bottom: 1rem;
+}
+
+.variant-label {
+  display: block;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-soft);
+  margin-bottom: 0.45rem;
+}
+
+.variant-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.ingredients-block h4 {
+  margin: 0 0 0.5rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+}
+
+.ingredients-list {
+  margin: 0 0 1.1rem;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.ingredients-list li {
+  padding: 0.28rem 0.62rem;
+  border-radius: 999px;
+  font-size: 0.77rem;
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid var(--border-subtle);
+}
+
+.dimensions-card {
+  padding: 0.9rem;
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--glass-border);
+}
+
+.dimensions-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.78rem;
+  color: var(--gold-bright);
+  margin-bottom: 0.65rem;
+}
+
+.toggle-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.toggle-switch input {
+  accent-color: var(--gold);
+}
+
+.dimensions-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.6rem;
+}
+
+.dimensions-grid small {
+  display: block;
+  font-size: 0.68rem;
+  color: var(--text-soft);
+}
+
+.dimensions-grid strong {
+  font-size: 0.78rem;
+  color: var(--text);
+}
+
+.details-actions {
+  padding: 0.95rem 1.45rem 1.25rem;
+  border-top: 1px solid var(--border-subtle);
+  background: rgba(16, 13, 11, 0.96);
+}
+
+.modal-price-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 0.65rem;
+}
+
+.price-caption {
+  font-size: 0.78rem;
+  color: var(--text-soft);
+}
+
+.dish-price-lg {
+  font-family: var(--font-mono);
+  font-size: 1.28rem;
+  color: var(--gold-bright);
+}
+
+.secondary-action-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.ar-capability-hint {
+  margin: 0.5rem 0 0;
+  font-size: 0.72rem;
+  color: var(--text-soft);
+  text-align: center;
+}
+
+/* Owner Studio */
+.owner-sheet {
+  position: relative;
+  z-index: 2;
+  width: min(680px, 100%);
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 1.45rem;
+  border-radius: 22px;
+  background: #151210;
+  border: 1px solid var(--glass-border);
+}
+
+.owner-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.owner-header h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.7rem;
+}
+
+.owner-header p {
+  margin: 0.25rem 0 0;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+.owner-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.8rem;
+}
+
+.form-row-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.8rem;
+}
+
+.owner-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.owner-form input,
+.owner-form select {
+  padding: 0.62rem 0.75rem;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.86rem;
+}
+
+.owner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.35rem;
+}
+
+.spacer {
+  flex: 1;
+}
+
+/* Responsive Mobile First Adjustments */
+@media (max-width: 900px) {
+  .modal {
+    padding: 0;
+  }
+
+  .modal-sheet {
+    height: 100dvh;
+    border-radius: 0;
+    grid-template-columns: 1fr;
+    grid-template-rows: 48dvh 1fr;
+  }
+
+  .viewer-stage {
+    min-height: 0;
+  }
+
+  .viewer-details {
+    border-left: none;
+    border-top: 1px solid var(--border-subtle);
+  }
+}
+
+@media (max-width: 600px) {
+  .badge-live {
+    display: none;
+  }
+
+  .controls-bar {
+    top: 67px;
+  }
+
+  .menu-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .form-row,
+  .form-row-3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+3. menu-data.js
+
+/**
+ * Complete PLATES Menu Data — Preserves exact dish names, descriptions,
+ * dietary/spice/chef icons, sauce notes, and variant prices from the menu image.
+ * Physical dimensions are calibrated in centimeters (1 Three.js unit = 1m).
+ */
+
+export const MENU_CATEGORIES = [
+  { id: 'all', label: 'All Plates' },
+  { id: 'veg-healthy', label: 'Veg & Wholesome' },
+  { id: 'spicy-wok', label: 'Spicy & Wok' },
+  { id: 'grill-poultry', label: 'Chicken & Grill' },
+  { id: 'seafood', label: 'Seafood' },
+  { id: 'chef', label: "Chef's Picks" }
+];
+
+export const DEFAULT_DISHES = [
+  {
+    id: 'pita-hummus',
+    name: 'Oven Fresh Pita & Hummus',
+    category: 'PLATES',
+    filterTags: ['veg-healthy'],
+    icons: ['veg', 'healthy'],
+    description: 'Creamy hummus paired with warm, freshly baked pita bread',
+    variants: [{ label: 'Veg', price: 345, modelVariant: 'veg' }],
+    ingredients: [
+      'Velvety Chickpea Hummus',
+      'Extra-Virgin Olive Oil',
+      'Paprika & Sumac Dusting',
+      'Whole Chickpeas & Parsley',
+      'Warm Oven-Blistered Pita Triangles'
+    ],
+    dimensions: {
+      plateWidthCm: 27,
+      plateDepthCm: 21,
+      foodHeightCm: 4.5,
+      portionGrams: 310
+    },
+    customGlbUrl: '',
+    customUsdzUrl: ''
+  },
+  {
+    id: 'thai-basil-chilli',
+    name: 'Thai Basil Chilli',
+    category: 'PLATES',
+    filterTags: ['spicy-wok', 'veg-healthy'],
+    icons: ['spicy'],
+    description:
+      "Your pick - velvety paneer cubes or meaty mushrooms - wok-kissed with fresh Thai basil, bird's eye chillies & a whisper of garlic",
+    variants: [
+      { label: 'Paneer', price: 345, modelVariant: 'paneer' },
+      { label: 'Mushroom', price: 375, modelVariant: 'mushroom' }
+    ],
+    ingredients: [
+      'Paneer Cubes or Meaty Mushrooms',
+      'Fresh Thai Basil Leaves',
+      "Bird's Eye Red & Green Chillies",
+      'Roasted Garlic Whisper',
+      'Glossy Wok Glaze'
+    ],
+    dimensions: {
+      plateWidthCm: 24,
+      plateDepthCm: 24,
+      foodHeightCm: 5.0,
+      portionGrams: 290
+    },
+    customGlbUrl: '',
+    customUsdzUrl: ''
+  },
+  {
+    id: 'lettuce-fills',
+    name: 'Lettuce Fills',
+    category: 'PLATES',
+    filterTags: ['veg-healthy', 'grill-poultry'],
+    icons: ['veg', 'healthy'],
+    description:
+      'Wrap your own lettuce with your choice of filling - paneer or chicken - tossed in an Asian-style sauce',
+    variants: [
+      { label: 'Paneer', price: 345, modelVariant: 'paneer' },
+      { label: 'Chicken', price: 395, modelVariant: 'chicken' }
+    ],
+    ingredients: [
+      'Crisp Cupped Lettuce Leaves',
+      'Paneer or Chicken Asian Stir-Fry',
+      'Julienne Carrots & Red Cabbage',
+      'Toasted Sesame Seeds',
+      'Asian Dipping Sauce'
+    ],
+    dimensions: {
+      plateWidthCm: 29,
+      plateDepthCm: 19,
+      foodHeightCm: 5.5,
+      portionGrams: 275
+    },
+    customGlbUrl: '',
+    customUsdzUrl: ''
+  },
+  {
+    id: 'chipotle-quesedilla',
+    name: 'Chipotle Quesedilla',
+    category: 'PLATES',
+    filterTags: ['veg-healthy', 'spicy-wok', 'grill-poultry'],
+    icons: [],
+    description:
+      'A Mexican classic with a smoky twist - Grilled tortilla stuffed with cheese, bell peppers & spiced veggies, kissed with chipotle heat',
+    variants: [
+      { label: 'Veg', price: 395, modelVariant: 'veg' },
+      { label: 'Chicken', price: 425, modelVariant: 'chicken' }
+    ],
+    ingredients: [
+      'Char-Grilled Flour Tortillas',
+      'Melted Cheese Blend',
+      'Red, Yellow & Green Bell Peppers',
+      'Smoky Chipotle Heat',
+      'Salsa & Crema Dip'
+    ],
+    dimensions: {
+      plateWidthCm: 28,
+      plateDepthCm: 20,
+      foodHeightCm: 4.5,
+      portionGrams: 340
+    },
+    customGlbUrl: '',
+    customUsdzUrl: ''
+  },
+  {
+    id: 'stir-fried-quinoa',
+    name: 'Stir-Fried Quinoa',
+    category: 'PLATES',
+    filterTags: ['veg-healthy', 'grill-poultry'],
+    icons: [],
+    description:
+      'A wholesome stir-fry featuring fluffy quinoa, fresh seasonal vegetables & aromatic spices',
+    variants: [
+      { label: 'Veg', price: 395, modelVariant: 'veg' },
+      { label: 'Chicken', price: 425, modelVariant: 'chicken' }
+    ],
+    ingredients: [
+      'Fluffy Tri-Color Quinoa',
+      'Broccoli Florets & Snap Peas',
+      'Bell Peppers, Sweet Corn & Carrots',
+      'Aromatic Spices & Scallions',
+      'Optional Grilled Chicken'
+    ],
+    dimensions: {
+      plateWidthCm: 23,
+      plateDepthCm: 23,
+      foodHeightCm: 6.0,
+      portionGrams: 350
+    },
+    customGlbUrl: '',
+    customUsdzUrl: ''
+  },
+  {
+    id: 'rangoon-wonton',
+    name: 'Rangoon Wonton',
+    category: 'PLATES',
+    filterTags: ['veg-healthy', 'grill-poultry'],
+    icons: [],
+    description: 'Crispy wontons stuffed with luscious cream cheese',
+    variants: [
+      { label: 'Veg', price: 345, modelVariant: 'veg' },
+      { label: 'Chicken', price: 395, modelVariant: 'chicken' }
+    ],
+    ingredients: [
+      'Golden Blistered Wonton Wrappers',
+      'Luscious Cream Cheese Filling',
+      'Sliced Spring Onions',
+      'Sweet Chilli Dipping Sauce'
+    ],
+    dimensions: {
+      plateWidthCm: 27,
+      plateDepthCm: 17,
+      foodHeightCm: 4.5,
+      portionGrams: 240
+    },
+    customGlbUrl: '',
+    customUsdzUrl: ''
+  },
+  {
+    id: 'vietnamese-grill-chicken',
+    name: 'Vietnamese Grill Chicken',
+    category: 'PLATES',
+    filterTags: ['grill-poultry', 'spicy-wok', 'chef'],
+    icons: ['gluten', 'spicy', 'chef'],
+    description:
+      'Chicken skewers marinated in Hanoi-style spices, grilled to smoky-charred perfection',
+    variants: [{ label: 'Chicken', price: 395, modelVariant: 'chicken' }],
+    ingredients: [
+      'Hanoi-Spiced Marinated Chicken Skewers',
+      'Smoky Charred Grill Marks',
+      'Pickled Carrot & Daikon Slaw',
+      'Fresh Lime Wedge',
+      'Hanoi Dipping Sauce'
+    ],
+    dimensions: {
+      plateWidthCm: 30,
+      plateDepthCm: 18,
+      foodHeightCm: 4.5,
+      portionGrams: 300
+    },
+    customGlbUrl: '',
+    customUsdzUrl: ''
+  },
+  {
+    id: 'chicken-wings',
+    name: 'Chicken Wings',
+    category: 'PLATES',
+    filterTags: ['grill-poultry', 'spicy-wok'],
+    icons: ['spicy'],
+    description: 'Crispy, golden-brown chicken wings tossed in your choice of hot sauce',
+    subnote: 'American Hot Sauce | Korean Gochujang Sauce',
+    variants: [
+      { label: 'American Hot Sauce', price: 375, modelVariant: 'american' },
+      { label: 'Korean Gochujang Sauce', price: 375, modelVariant: 'gochujang' }
+    ],
+    ingredients: [
+      'Crispy Golden Chicken Wings & Drumettes',
+      'American Hot Sauce or Korean Gochujang Glaze',
+      'Toasted Sesame & Scallions (Korean) / Celery & Ranch (American)'
+    ],
+    dimensions: {
+      plateWidthCm: 27,
+      plateDepthCm: 20,
+      foodHeightCm: 5.5,
+      portionGrams: 330
+    },
+    customGlbUrl: '',
+    customUsdzUrl: ''
+  },
+  {
+    id: 'bangkok-chicken',
+    name: 'Bangkok Chicken',
+    category: 'PLATES',
+    filterTags: ['grill-poultry', 'chef'],
+    icons: ['chef'],
+    description:
+      'Thai Soul on a Plate - Crispy chicken infused in a bold trio of lemongrass, Thai ginger & crisp basil',
+    variants: [{ label: 'Chicken', price: 395, modelVariant: 'chicken' }],
+    ingredients: [
+      'Crispy Golden Chicken Bites',
+      'Crisp Fried Thai Basil Leaves',
+      'Aromatic Lemongrass Rings',
+      'Julienne Thai Ginger (Galangal)',
+      'Red Chilli Slivers'
+    ],
+    dimensions: {
+      plateWidthCm: 25,
+      plateDepthCm: 25,
+      foodHeightCm: 5.5,
+      portionGrams: 305
+    },
+    customGlbUrl: '',
+    customUsdzUrl: ''
+  },
+  {
+    id: 'fish-and-chips',
+    name: 'Fish & Chips',
+    category: 'PLATES',
+    filterTags: ['seafood'],
+    icons: [],
+    description:
+      'A timeless British favourite - Golden-fried fish in a crisp batter, paired with fries served with tartar sauce',
+    variants: [{ label: 'Fish', price: 475, modelVariant: 'fish' }],
+    ingredients: [
+      'Golden Crisp-Battered Fish Fillet',
+      'Thick-Cut Golden Fries',
+      'Creamy Herb Tartar Sauce',
+      'Fresh Lemon Wedge & Parsley'
+    ],
+    dimensions: {
+      plateWidthCm: 31,
+      plateDepthCm: 22,
+      foodHeightCm: 5.5,
+      portionGrams: 420
+    },
+    customGlbUrl: '',
+    customUsdzUrl: ''
+  },
+  {
+    id: 'soy-garlic-prawns',
+    name: 'Soy Garlic Prawns',
+    category: 'PLATES',
+    filterTags: ['seafood', 'veg-healthy'],
+    icons: ['healthy'],
+    description:
+      'Prawns wok-tossed in a fragrant mix of soy sauce, caramelized garlic & fresh herbs',
+    variants: [{ label: 'Prawns', price: 525, modelVariant: 'prawns' }],
+    ingredients: [
+      'Curled Tail-On Tiger Prawns',
+      'Fragrant Soy Sauce Glaze',
+      'Golden Caramelized Garlic Chips',
+      'Fresh Herbs & Charred Lime'
+    ],
+    dimensions: {
+      plateWidthCm: 24,
+      plateDepthCm: 24,
+      foodHeightCm: 4.5,
+      portionGrams: 280
+    },
+    customGlbUrl: '',
+    customUsdzUrl: ''
+  }
+];
+
+4. food-models.js
+
+/**
+ * Bespoke 3D Culinary Geometry & PBR Texture Engine
+ * - Built in true physical meters (1 unit = 1 meter) for 1:1 AR table accuracy.
+ * - Distinct multi-part 3D model + variant states for all 11 dishes.
+ * - Single shared WebGLRenderer for lazy card thumbnails to avoid context limits.
+ * - Exports .glb (WebXR / Scene Viewer) and .usdz (Apple Quick Look) on demand.
+ */
+
+import * as THREE from 'three';
+import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+import { USDZExporter } from 'three/addons/exporters/USDZExporter.js';
+
+const textureCache = new Map();
+
+function seededRandom(seed) {
+  let s = seed % 2147483647;
+  if (s <= 0) s += 2147483646;
+  return () => {
+    s = (s * 16807) % 2147483647;
+    return (s - 1) / 2147483646;
+  };
+}
+
+function makeProceduralTexture(key, baseHex, speckHex, opts = {}) {
+  if (textureCache.has(key)) return textureCache.get(key);
+
+  const size = opts.size || 256;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  const rand = seededRandom(opts.seed || key.length * 977);
+
+  ctx.fillStyle = baseHex;
+  ctx.fillRect(0, 0, size, size);
+
+  if (opts.grillLines) {
+    ctx.strokeStyle = opts.grillColor || 'rgba(42, 22, 10, 0.72)';
+    ctx.lineWidth = size * 0.045;
+    for (let i = -size; i < size * 2; i += size * 0.16) {
+      ctx.beginPath();
+      ctx.moveTo(i, 0);
+      ctx.lineTo(i + size * 0.6, size);
+      ctx.stroke();
+    }
+  }
+
+  if (opts.swirl) {
+    ctx.strokeStyle = speckHex;
+    ctx.lineWidth = size * 0.035;
+    ctx.beginPath();
+    for (let a = 0; a < Math.PI * 6; a += 0.12) {
+      const r = (a / (Math.PI * 6)) * (size * 0.43);
+      const x = size / 2 + Math.cos(a) * r;
+      const y = size / 2 + Math.sin(a) * r;
+      if (a === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+
+  const specks = opts.specks ?? 420;
+  for (let i = 0; i < specks; i++) {
+    const x = rand() * size;
+    const y = rand() * size;
+    const r = (opts.minR || 1) + rand() * (opts.maxR || 4);
+    ctx.fillStyle = speckHex;
+    ctx.globalAlpha = 0.18 + rand() * 0.45;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  if (opts.charSpots) {
+    for (let i = 0; i < opts.charSpots; i++) {
+      const x = rand() * size;
+      const y = rand() * size;
+      const r = 4 + rand() * 14;
+      const grad = ctx.createRadialGradient(x, y, 1, x, y, r);
+      grad.addColorStop(0, 'rgba(38, 22, 11, 0.65)');
+      grad.addColorStop(1, 'rgba(38, 22, 11, 0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  textureCache.set(key, tex);
+  return tex;
+}
+
+function mat(color, { roughness = 0.65, metalness = 0.02, clearcoat = 0, tex = null } = {}) {
+  return new THREE.MeshPhysicalMaterial({
+    color,
+    roughness,
+    metalness,
+    clearcoat,
+    clearcoatRoughness: 0.2,
+    map: tex || null,
+    bumpMap: tex || null,
+    bumpScale: tex ? 0.0018 : 0
+  });
+}
+
+/* ---------- Realistic Serving Vessels (in meters) ---------- */
+
+function createRoundPlate(diameterM, heightM = 0.02, color = 0x22201e, rimColor = 0x35312c) {
+  const g = new THREE.Group();
+  const r = diameterM / 2;
+  const pts = [
+    new THREE.Vector2(0, 0),
+    new THREE.Vector2(r * 0.68, 0),
+    new THREE.Vector2(r * 0.72, heightM * 0.3),
+    new THREE.Vector2(r * 0.94, heightM * 0.85),
+    new THREE.Vector2(r, heightM),
+    new THREE.Vector2(r * 0.97, heightM * 1.05),
+    new THREE.Vector2(r * 0.74, heightM * 0.48),
+    new THREE.Vector2(0, heightM * 0.42)
+  ];
+  const geo = new THREE.LatheGeometry(pts, 40);
+  const stoneware = makeProceduralTexture(`plate-${color}`, '#23201d', '#3b352f', {
+    specks: 260,
+    maxR: 2
+  });
+  const base = new THREE.Mesh(
+    geo,
+    mat(color, { roughness: 0.36, clearcoat: 0.25, tex: color < 0x555555 ? stoneware : null })
+  );
+  base.castShadow = true;
+  base.receiveShadow = true;
+  g.add(base);
+
+  const rim = new THREE.Mesh(
+    new THREE.TorusGeometry(r * 0.97, 0.0022, 8, 40),
+    mat(rimColor, { roughness: 0.3, clearcoat: 0.3 })
+  );
+  rim.rotation.x = Math.PI / 2;
+  rim.position.y = heightM;
+  g.add(rim);
+  return g;
+}
+
+function createBowl(diameterM, depthM = 0.045, color = 0xe8dfd1) {
+  const g = new THREE.Group();
+  const r = diameterM / 2;
+  const pts = [
+    new THREE.Vector2(0, 0),
+    new THREE.Vector2(r * 0.56, 0),
+    new THREE.Vector2(r * 0.82, depthM * 0.42),
+    new THREE.Vector2(r, depthM),
+    new THREE.Vector2(r * 0.95, depthM),
+    new THREE.Vector2(r * 0.75, depthM * 0.42),
+    new THREE.Vector2(r * 0.48, 0.008),
+    new THREE.Vector2(0, 0.008)
+  ];
+  const mesh = new THREE.Mesh(
+    new THREE.LatheGeometry(pts, 36),
+    mat(color, { roughness: 0.28, clearcoat: 0.35 })
+  );
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  g.add(mesh);
+  return g;
+}
+
+function createPlatter(widthM, depthM, heightM = 0.016, color = 0x1f1d1b) {
+  const g = new THREE.Group();
+  const shape = new THREE.Shape();
+  const hw = widthM / 2;
+  const hd = depthM / 2;
+  const cr = Math.min(hw, hd) * 0.22;
+
+  shape.moveTo(-hw + cr, -hd);
+  shape.lineTo(hw - cr, -hd);
+  shape.quadraticCurveTo(hw, -hd, hw, -hd + cr);
+  shape.lineTo(hw, hd - cr);
+  shape.quadraticCurveTo(hw, hd, hw - cr, hd);
+  shape.lineTo(-hw + cr, hd);
+  shape.quadraticCurveTo(-hw, hd, -hw, hd - cr);
+  shape.lineTo(-hw, -hd + cr);
+  shape.quadraticCurveTo(-hw, -hd, -hw + cr, -hd);
+
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth: heightM,
+    bevelEnabled: true,
+    bevelThickness: 0.003,
+    bevelSize: 0.003,
+    bevelSegments: 3
+  });
+  geo.rotateX(-Math.PI / 2);
+
+  const slateTex = makeProceduralTexture('slate', '#201e1c', '#332f2a', { specks: 350 });
+  const mesh = new THREE.Mesh(geo, mat(color, { roughness: 0.48, clearcoat: 0.14, tex: slateTex }));
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  g.add(mesh);
+  return g;
+}
+
+function createRamekin(radiusM = 0.032, heightM = 0.025, sauceColor = 0xc93b25) {
+  const g = new THREE.Group();
+  const bowl = createBowl(radiusM * 2, heightM, 0xf2ece1);
+  g.add(bowl);
+  const sauce = new THREE.Mesh(
+    new THREE.CylinderGeometry(radiusM * 0.86, radiusM * 0.82, 0.004, 24),
+    mat(sauceColor, { roughness: 0.18, clearcoat: 0.82 })
+  );
+  sauce.position.y = heightM * 0.72;
+  g.add(sauce);
+  return g;
+}
+
+function addGarnishHerb(parent, x, y, z, color = 0x3b7a35, scale = 1) {
+  const leaf = new THREE.Mesh(
+    new THREE.SphereGeometry(0.008 * scale, 10, 8),
+    mat(color, { roughness: 0.45 })
+  );
+  leaf.scale.set(1.5, 0.25, 0.8);
+  leaf.position.set(x, y, z);
+  leaf.rotation.set((Math.random() - 0.5) * 0.4, Math.random() * Math.PI, 0);
+  parent.add(leaf);
+}
+
+function addLimeWedge(parent, x, y, z) {
+  const lime = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.02, 0.02, 0.015, 16, 1, false, 0, Math.PI),
+    mat(0x5fa135, { roughness: 0.5 })
+  );
+  lime.position.set(x, y + 0.008, z);
+  lime.rotation.set(0.3, 0.7, 0);
+  lime.castShadow = true;
+  parent.add(lime);
+}
+
+/* ---------- 11 Dish Builders ---------- */
+
+function buildPitaHummus(w, d) {
+  const g = new THREE.Group();
+  g.add(createPlatter(w, d, 0.014, 0x22201d));
+
+  // Hummus Bowl
+  const bowl = createBowl(0.135, 0.038, 0xeae1d3);
+  bowl.position.set(-w * 0.18, 0.014, 0);
+  g.add(bowl);
+
+  const hummusTex = makeProceduralTexture('hummus', '#d8be8c', '#c6a56e', {
+    swirl: true,
+    specks: 180
+  });
+  const hummus = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.06, 0.055, 0.012, 28),
+    mat(0xdcc292, { roughness: 0.48, tex: hummusTex })
+  );
+  hummus.position.set(-w * 0.18, 0.037, 0);
+  g.add(hummus);
+
+  // Olive oil pool + paprika dust
+  const oil = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.024, 0.024, 0.003, 20),
+    mat(0x9ea832, { roughness: 0.08, clearcoat: 0.95 })
+  );
+  oil.position.set(-w * 0.18, 0.043, 0);
+  g.add(oil);
+
+  for (let i = 0; i < 4; i++) {
+    const chickpea = new THREE.Mesh(
+      new THREE.SphereGeometry(0.0048, 10, 8),
+      mat(0xd7b377, { roughness: 0.4 })
+    );
+    const a = (i / 4) * Math.PI * 2;
+    chickpea.position.set(-w * 0.18 + Math.cos(a) * 0.01, 0.046, Math.sin(a) * 0.01);
+    g.add(chickpea);
+  }
+  addGarnishHerb(g, -w * 0.18, 0.049, 0, 0x3b7a35, 1.1);
+
+  // Warm oven-baked pita triangles
+  const pitaTex = makeProceduralTexture('pita', '#e0c08b', '#9d6b38', {
+    charSpots: 14,
+    specks: 220
+  });
+  const pitaMat = mat(0xe3c591, { roughness: 0.82, tex: pitaTex });
+  for (let i = 0; i < 6; i++) {
+    const tri = new THREE.Mesh(new THREE.CylinderGeometry(0.046, 0.046, 0.006, 3), pitaMat);
+    tri.scale.set(1.1, 1, 0.82);
+    tri.position.set(w * 0.17 + (i % 2) * 0.022, 0.02 + i * 0.0055, -0.04 + i * 0.016);
+    tri.rotation.set(0.18, 0.4 + i * 0.32, 0.08);
+    tri.castShadow = true;
+    g.add(tri);
+  }
+  return g;
+}
+
+function buildThaiBasilChilli(w, variant) {
+  const g = new THREE.Group();
+  g.add(createRoundPlate(w, 0.026, 0x201e1d, 0x453e37));
+
+  const rand = seededRandom(42);
+  const isMushroom = variant === 'mushroom';
+
+  const paneerTex = makeProceduralTexture('paneer', '#f2e1bc', '#9c5c26', {
+    charSpots: 9,
+    specks: 150
+  });
+  const mushTex = makeProceduralTexture('mushroom', '#7b573b', '#3f2818', { specks: 220 });
+
+  for (let i = 0; i < 16; i++) {
+    const a = rand() * Math.PI * 2;
+    const rad = Math.sqrt(rand()) * (w * 0.29);
+    const x = Math.cos(a) * rad;
+    const z = Math.sin(a) * rad;
+    const y = 0.018 + (1 - rad / (w * 0.3)) * 0.015;
+
+    let piece;
+    if (isMushroom) {
+      piece = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.016, 0.013, 0.009, 12),
+        mat(0x7c5539, { roughness: 0.32, clearcoat: 0.65, tex: mushTex })
+      );
+    } else {
+      piece = new THREE.Mesh(
+        new THREE.BoxGeometry(0.022, 0.019, 0.022),
+        mat(0xe8cd9a, { roughness: 0.36, clearcoat: 0.55, tex: paneerTex })
+      );
+    }
+    piece.position.set(x, y, z);
+    piece.rotation.set(rand() * 0.5, rand() * Math.PI, rand() * 0.5);
+    piece.castShadow = true;
+    g.add(piece);
+  }
+
+  // Bird's eye chillies & Thai basil
+  for (let i = 0; i < 12; i++) {
+    const a = rand() * Math.PI * 2;
+    const rad = rand() * (w * 0.28);
+    const chilli = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.0032, 0.0022, 0.016, 8),
+      mat(i % 3 === 0 ? 0x4f9d3a : 0xd62b1f, { roughness: 0.32, clearcoat: 0.6 })
+    );
+    chilli.position.set(Math.cos(a) * rad, 0.032, Math.sin(a) * rad);
+    chilli.rotation.set(Math.PI / 2 + (rand() - 0.5) * 0.4, rand() * Math.PI, 0);
+    g.add(chilli);
+
+    addGarnishHerb(g, Math.cos(a + 0.5) * rad * 0.85, 0.035, Math.sin(a + 0.5) * rad * 0.85, 0x2f6c2c, 1.3);
+  }
+  return g;
+}
+
+function buildLettuceFills(w, d, variant) {
+  const g = new THREE.Group();
+  g.add(createPlatter(w, d, 0.015, 0x3b2a1c)); // Warm wooden platter
+
+  const isChicken = variant === 'chicken';
+  const fillColor = isChicken ? 0xb46233 : 0xe4c68e;
+  const lettuceMat = mat(0x74b64c, { roughness: 0.42, clearcoat: 0.2 });
+
+  const positions = [
+    [-w * 0.25, -d * 0.14],
+    [-w * 0.03, d * 0.13],
+    [w * 0.16, -d * 0.12]
+  ];
+
+  positions.forEach(([px, pz], idx) => {
+    const cup = new THREE.Mesh(
+      new THREE.SphereGeometry(0.044, 16, 12, 0, Math.PI * 2, Math.PI * 0.46, Math.PI * 0.54),
+      lettuceMat
+    );
+    cup.scale.set(1.15, 0.68, 0.9);
+    cup.position.set(px, 0.034, pz);
+    cup.rotation.y = idx * 0.45;
+    cup.castShadow = true;
+    g.add(cup);
+
+    for (let j = 0; j < 6; j++) {
+      const bit = new THREE.Mesh(
+        new THREE.DodecahedronGeometry(0.0095, 0),
+        mat(fillColor, { roughness: 0.3, clearcoat: 0.65 })
+      );
+      bit.position.set(
+        px + (Math.random() - 0.5) * 0.032,
+        0.025 + Math.random() * 0.01,
+        pz + (Math.random() - 0.5) * 0.024
+      );
+      g.add(bit);
+    }
+
+    // Julienne carrot & cabbage
+    const carrot = new THREE.Mesh(
+      new THREE.BoxGeometry(0.022, 0.003, 0.003),
+      mat(0xe87325, { roughness: 0.45 })
+    );
+    carrot.position.set(px, 0.034, pz);
+    carrot.rotation.y = idx * 0.8;
+    g.add(carrot);
+  });
+
+  const dip = createRamekin(0.028, 0.024, 0x6b2814);
+  dip.position.set(w * 0.34, 0.015, d * 0.18);
+  g.add(dip);
+  return g;
+}
+
+function buildChipotleQuesedilla(w, d, variant) {
+  const g = new THREE.Group();
+  g.add(createPlatter(w, d, 0.015, 0x22201f));
+
+  const tortTex = makeProceduralTexture('tortilla', '#dfbd7f', '#5a361a', {
+    grillLines: true,
+    specks: 220
+  });
+  const tortMat = mat(0xe3c286, { roughness: 0.7, tex: tortTex });
+  const cheeseMat = mat(0xf4be3c, { roughness: 0.32, clearcoat: 0.45 });
+
+  // 4 grilled folded tortilla wedges
+  for (let i = 0; i < 4; i++) {
+    const wedge = new THREE.Group();
+    const top = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.056, 0.004, 3), tortMat);
+    const filling = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.052, 0.007, 3), cheeseMat);
+    const bot = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.056, 0.004, 3), tortMat);
+
+    bot.position.y = 0.002;
+    filling.position.y = 0.007;
+    top.position.y = 0.012;
+    top.castShadow = true;
+    wedge.add(bot, filling, top);
+
+    // Bell pepper peeks
+    const pepperColors = [0xd63324, 0xebb12a, 0x4ca135];
+    for (let p = 0; p < 3; p++) {
+      const pep = new THREE.Mesh(
+        new THREE.BoxGeometry(0.008, 0.005, 0.008),
+        mat(pepperColors[p], { roughness: 0.4 })
+      );
+      pep.position.set(-0.015 + p * 0.016, 0.008, 0.022);
+      wedge.add(pep);
+    }
+
+    if (variant === 'chicken') {
+      const ch = new THREE.Mesh(
+        new THREE.BoxGeometry(0.012, 0.006, 0.012),
+        mat(0xb87444, { roughness: 0.5 })
+      );
+      ch.position.set(0.01, 0.008, 0.015);
+      wedge.add(ch);
+    }
+
+    wedge.position.set(-w * 0.16 + i * 0.052, 0.016 + i * 0.003, -0.01 + (i % 2) * 0.03);
+    wedge.rotation.set(0.06, 0.5 + i * 0.42, 0.04);
+    g.add(wedge);
+  }
+
+  const salsa = createRamekin(0.028, 0.024, 0xb8311b);
+  salsa.position.set(w * 0.31, 0.015, -d * 0.14);
+  g.add(salsa);
+
+  const crema = createRamekin(0.025, 0.022, 0xf6efe3);
+  crema.position.set(w * 0.31, 0.015, d * 0.22);
+  g.add(crema);
+  return g;
+}
+
+function buildStirFriedQuinoa(w, variant) {
+  const g = new THREE.Group();
+  g.add(createBowl(w, 0.052, 0x2d2a27));
+
+  const quinoaTex = makeProceduralTexture('quinoa', '#dfd2b4', '#8e512e', {
+    specks: 900,
+    minR: 1,
+    maxR: 2.5
+  });
+  const mound = new THREE.Mesh(
+    new THREE.SphereGeometry(w * 0.38, 28, 18, 0, Math.PI * 2, 0, Math.PI * 0.52),
+    mat(0xe2d4b7, { roughness: 0.85, tex: quinoaTex })
+  );
+  mound.scale.set(1, 0.42, 1);
+  mound.position.y = 0.024;
+  mound.castShadow = true;
+  g.add(mound);
+
+  const rand = seededRandom(88);
+  const veggieColors = [0x3d8a35, 0xe8b92e, 0xe05926, 0xd83226];
+  for (let i = 0; i < 20; i++) {
+    const a = rand() * Math.PI * 2;
+    const rad = rand() * (w * 0.29);
+    const x = Math.cos(a) * rad;
+    const z = Math.sin(a) * rad;
+    const y = 0.042 + (1 - rad / (w * 0.35)) * 0.014;
+    const veg = new THREE.Mesh(
+      new THREE.DodecahedronGeometry(0.0075, 0),
+      mat(veggieColors[i % veggieColors.length], { roughness: 0.45 })
+    );
+    veg.position.set(x, y, z);
+    g.add(veg);
+  }
+
+  if (variant === 'chicken') {
+    for (let i = 0; i < 6; i++) {
+      const strip = new THREE.Mesh(
+        new THREE.CapsuleGeometry(0.006, 0.02, 4, 8),
+        mat(0xc4874e, { roughness: 0.45 })
+      );
+      const a = (i / 6) * Math.PI * 2;
+      strip.position.set(Math.cos(a) * 0.032, 0.054, Math.sin(a) * 0.032);
+      strip.rotation.set(Math.PI / 2, a, 0.2);
+      g.add(strip);
+    }
+  }
+  return g;
+}
+
+function buildRangoonWonton(w, d, variant) {
+  const g = new THREE.Group();
+  g.add(createPlatter(w, d, 0.014, 0x1e1d1c));
+
+  const wontonTex = makeProceduralTexture('wonton', '#dfa54b', '#a85f1b', {
+    charSpots: 10,
+    specks: 300
+  });
+  const wontonMat = mat(0xe3ab52, { roughness: 0.56, tex: wontonTex });
+  const cheeseMat = mat(0xf8f3e8, { roughness: 0.3 });
+
+  const spots = [
+    [-w * 0.26, -0.028],
+    [-w * 0.1, 0.028],
+    [w * 0.04, -0.026],
+    [w * 0.18, 0.026],
+    [-w * 0.16, 0.002],
+    [w * 0.08, 0.004]
+  ];
+
+  spots.forEach(([x, z], idx) => {
+    const parcel = new THREE.Group();
+    const base = new THREE.Mesh(new THREE.ConeGeometry(0.024, 0.028, 4), wontonMat);
+    base.position.y = 0.014;
+    base.castShadow = true;
+    parcel.add(base);
+
+    // Cream cheese peek
+    const peek = new THREE.Mesh(
+      new THREE.SphereGeometry(0.006, 10, 8),
+      variant === 'chicken' ? mat(0xf1dec7, { roughness: 0.35 }) : cheeseMat
+    );
+    peek.position.y = 0.024;
+    parcel.add(peek);
+
+    parcel.position.set(x, 0.014, z);
+    parcel.rotation.y = idx * 0.7;
+    g.add(parcel);
+  });
+
+  const dip = createRamekin(0.026, 0.023, 0xb8291c);
+  dip.position.set(w * 0.34, 0.014, 0);
+  g.add(dip);
+  return g;
+}
+
+function buildVietnameseGrillChicken(w, d) {
+  const g = new THREE.Group();
+  g.add(createPlatter(w, d, 0.015, 0x201e1c));
+
+  const charTex = makeProceduralTexture('viet-chicken', '#c66e32', '#33180a', {
+    grillLines: true,
+    charSpots: 12,
+    specks: 220
+  });
+  const chickMat = mat(0xcf7838, { roughness: 0.36, clearcoat: 0.52, tex: charTex });
+  const stickMat = mat(0xd8bc86, { roughness: 0.75 });
+
+  for (let s = 0; s < 4; s++) {
+    const skewer = new THREE.Group();
+    const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.0018, 0.0018, 0.19, 8), stickMat);
+    stick.rotation.z = Math.PI / 2;
+    skewer.add(stick);
+
+    for (let c = 0; c < 4; c++) {
+      const meat = new THREE.Mesh(new THREE.DodecahedronGeometry(0.014, 1), chickMat);
+      meat.scale.set(1.2, 0.75, 0.95);
+      meat.position.x = -0.045 + c * 0.028;
+      meat.rotation.set(c * 0.5, s * 0.4, 0);
+      meat.castShadow = true;
+      skewer.add(meat);
+    }
+
+    skewer.position.set(-w * 0.06, 0.028 + (s % 2) * 0.008, -0.045 + s * 0.028);
+    skewer.rotation.y = -0.18 + s * 0.08;
+    g.add(skewer);
+  }
+
+  addLimeWedge(g, w * 0.34, 0.015, -d * 0.2);
+  const dip = createRamekin(0.026, 0.022, 0xc7511e);
+  dip.position.set(w * 0.34, 0.015, d * 0.16);
+  g.add(dip);
+  return g;
+}
+
+function buildChickenWings(w, d, variant) {
+  const g = new THREE.Group();
+  g.add(createPlatter(w, d, 0.015, 0x1e1c1b));
+
+  const isKorean = variant === 'gochujang';
+  const glazeColor = isKorean ? 0x8e1b14 : 0xc93b1a;
+  const tex = makeProceduralTexture(`wings-${variant}`, isKorean ? '#8e1b14' : '#c93b1a', '#4a0d08', {
+    charSpots: 8,
+    specks: 220
+  });
+  const wingMat = mat(glazeColor, { roughness: 0.2, clearcoat: 0.88, tex });
+
+  const offsets = [
+    [-0.065, -0.032],
+    [-0.01, -0.038],
+    [0.042, -0.018],
+    [-0.055, 0.026],
+    [0.005, 0.028],
+    [0.055, 0.03]
+  ];
+
+  offsets.forEach(([x, z], idx) => {
+    const wing = new THREE.Group();
+    const drum = new THREE.Mesh(new THREE.CapsuleGeometry(0.013, 0.026, 6, 12), wingMat);
+    drum.rotation.z = Math.PI / 2.2;
+    drum.castShadow = true;
+    wing.add(drum);
+
+    const tip = new THREE.Mesh(new THREE.CapsuleGeometry(0.009, 0.022, 6, 10), wingMat);
+    tip.position.set(0.018, 0.004, 0.006);
+    tip.rotation.set(0.2, 0.4, Math.PI / 2.5);
+    wing.add(tip);
+
+    if (isKorean) {
+      // Sesame seeds
+      for (let s = 0; s < 5; s++) {
+        const seed = new THREE.Mesh(
+          new THREE.SphereGeometry(0.0014, 6, 6),
+          mat(0xf2e4c4, { roughness: 0.5 })
+        );
+        seed.position.set((s - 2) * 0.007, 0.013, (s % 2) * 0.005);
+        wing.add(seed);
+      }
+    }
+
+    wing.position.set(x - 0.02, 0.028 + (idx % 2) * 0.007, z);
+    wing.rotation.y = idx * 0.9;
+    g.add(wing);
+  });
+
+  if (isKorean) {
+    for (let i = 0; i < 6; i++) addGarnishHerb(g, -0.02 + (i - 3) * 0.016, 0.042, (i % 2 - 0.5) * 0.02, 0x5ca43a, 0.7);
+  } else {
+    // Crisp celery sticks + ranch
+    for (let c = 0; c < 3; c++) {
+      const celery = new THREE.Mesh(
+        new THREE.BoxGeometry(0.065, 0.008, 0.009),
+        mat(0x88c454, { roughness: 0.45 })
+      );
+      celery.position.set(w * 0.25, 0.02 + c * 0.007, -0.03 + c * 0.012);
+      celery.rotation.y = 0.35 + c * 0.1;
+      g.add(celery);
+    }
+    const ranch = createRamekin(0.026, 0.022, 0xf4efe6);
+    ranch.position.set(w * 0.31, 0.015, d * 0.22);
+    g.add(ranch);
+  }
+  return g;
+}
+
+function buildBangkokChicken(w) {
+  const g = new THREE.Group();
+  g.add(createRoundPlate(w, 0.024, 0x262825, 0x454942));
+
+  const crispTex = makeProceduralTexture('bangkok', '#cf8734', '#8f4716', {
+    charSpots: 10,
+    specks: 380
+  });
+  const chickMat = mat(0xd48e3b, { roughness: 0.42, clearcoat: 0.35, tex: crispTex });
+  const rand = seededRandom(99);
+
+  for (let i = 0; i < 15; i++) {
+    const a = rand() * Math.PI * 2;
+    const rad = Math.sqrt(rand()) * (w * 0.28);
+    const bite = new THREE.Mesh(new THREE.DodecahedronGeometry(0.014, 1), chickMat);
+    bite.scale.set(1.2, 0.85, 0.95);
+    bite.position.set(Math.cos(a) * rad, 0.024 + (1 - rad / (w * 0.3)) * 0.02, Math.sin(a) * rad);
+    bite.rotation.set(rand(), rand(), rand());
+    bite.castShadow = true;
+    g.add(bite);
+  }
+
+  // Crisp fried basil, Thai ginger strips & lemongrass rings
+  for (let i = 0; i < 10; i++) {
+    const a = rand() * Math.PI * 2;
+    const rad = rand() * (w * 0.25);
+    addGarnishHerb(g, Math.cos(a) * rad, 0.044, Math.sin(a) * rad, 0x295424, 1.2);
+
+    const ginger = new THREE.Mesh(
+      new THREE.BoxGeometry(0.022, 0.0025, 0.003),
+      mat(0xe8d9a2, { roughness: 0.5 })
+    );
+    ginger.position.set(Math.cos(a + 0.4) * rad, 0.043, Math.sin(a + 0.4) * rad);
+    ginger.rotation.y = rand() * Math.PI;
+    g.add(ginger);
+
+    const lemongrass = new THREE.Mesh(
+      new THREE.TorusGeometry(0.0045, 0.0012, 6, 12),
+      mat(0xcbd689, { roughness: 0.5 })
+    );
+    lemongrass.rotation.x = Math.PI / 2;
+    lemongrass.position.set(Math.cos(a + 1.1) * rad, 0.045, Math.sin(a + 1.1) * rad);
+    g.add(lemongrass);
+  }
+  return g;
+}
+
+function buildFishAndChips(w, d) {
+  const g = new THREE.Group();
+  g.add(createPlatter(w, d, 0.016, 0x22201e));
+
+  const batterTex = makeProceduralTexture('fish-batter', '#d89b38', '#995c16', {
+    charSpots: 12,
+    specks: 500
+  });
+  const fish = new THREE.Mesh(
+    new THREE.CapsuleGeometry(0.028, 0.135, 8, 16),
+    mat(0xdba03d, { roughness: 0.52, tex: batterTex })
+  );
+  fish.scale.set(1.25, 0.58, 1);
+  fish.rotation.set(0, 0.22, Math.PI / 2);
+  fish.position.set(-w * 0.12, 0.036, -d * 0.08);
+  fish.castShadow = true;
+  g.add(fish);
+
+  // Thick-cut fries
+  const fryTex = makeProceduralTexture('fries', '#eac25d', '#b88329', { specks: 200 });
+  const fryMat = mat(0xecc662, { roughness: 0.62, tex: fryTex });
+  const rand = seededRandom(55);
+  for (let i = 0; i < 18; i++) {
+    const fry = new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.0095, 0.0095), fryMat);
+    fry.position.set(
+      w * 0.18 + (rand() - 0.5) * 0.055,
+      0.022 + Math.floor(i / 6) * 0.009,
+      0.015 + (rand() - 0.5) * 0.06
+    );
+    fry.rotation.set((rand() - 0.5) * 0.25, rand() * Math.PI, (rand() - 0.5) * 0.2);
+    fry.castShadow = true;
+    g.add(fry);
+  }
+
+  // Tartar sauce + lemon wedge
+  const tartar = createRamekin(0.028, 0.024, 0xf2eee2);
+  tartar.position.set(w * 0.3, 0.016, -d * 0.22);
+  g.add(tartar);
+  addLimeWedge(g, -w * 0.33, 0.016, d * 0.2);
+  return g;
+}
+
+function buildSoyGarlicPrawns(w) {
+  const g = new THREE.Group();
+  g.add(createBowl(w, 0.036, 0xe8e0d4));
+
+  const prawnTex = makeProceduralTexture('prawn', '#d9693b', '#6d2a12', {
+    charSpots: 8,
+    specks: 220
+  });
+  const prawnMat = mat(0xd86b3d, { roughness: 0.22, clearcoat: 0.85, tex: prawnTex });
+
+  for (let i = 0; i < 7; i++) {
+    const a = (i / 7) * Math.PI * 2;
+    const rad = i === 0 ? 0.01 : 0.054;
+    const prawn = new THREE.Mesh(
+      new THREE.TorusGeometry(0.019, 0.0075, 10, 16, Math.PI * 1.45),
+      prawnMat
+    );
+    prawn.rotation.x = Math.PI / 2;
+    prawn.rotation.z = a;
+    prawn.position.set(Math.cos(a) * rad, 0.024 + (i % 2) * 0.005, Math.sin(a) * rad);
+    prawn.castShadow = true;
+    g.add(prawn);
+  }
+
+  // Caramelized garlic chips & herbs
+  const rand = seededRandom(77);
+  for (let i = 0; i < 14; i++) {
+    const a = rand() * Math.PI * 2;
+    const rad = rand() * 0.068;
+    const chip = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.004, 0.004, 0.0014, 10),
+      mat(0xc98c3a, { roughness: 0.45 })
+    );
+    chip.position.set(Math.cos(a) * rad, 0.033, Math.sin(a) * rad);
+    chip.rotation.set(rand() * 0.3, rand() * Math.PI, 0);
+    g.add(chip);
+    if (i % 2 === 0) addGarnishHerb(g, Math.cos(a + 0.4) * rad, 0.035, Math.sin(a + 0.4) * rad, 0x3f8536, 0.9);
+  }
+  return g;
+}
+
+/**
+ * Build a 1:1 meter-scale Three.js Group for any dish + variant.
+ */
+export function buildDishModel(dish, variantModelKey) {
+  const w = dish.dimensions.plateWidthCm / 100;
+  const d = dish.dimensions.plateDepthCm / 100;
+  const variant = variantModelKey || dish.variants[0].modelVariant;
+
+  switch (dish.id) {
+    case 'pita-hummus':
+      return buildPitaHummus(w, d);
+    case 'thai-basil-chilli':
+      return buildThaiBasilChilli(w, variant);
+    case 'lettuce-fills':
+      return buildLettuceFills(w, d, variant);
+    case 'chipotle-quesedilla':
+      return buildChipotleQuesedilla(w, d, variant);
+    case 'stir-fried-quinoa':
+      return buildStirFriedQuinoa(w, variant);
+    case 'rangoon-wonton':
+      return buildRangoonWonton(w, d, variant);
+    case 'vietnamese-grill-chicken':
+      return buildVietnameseGrillChicken(w, d);
+    case 'chicken-wings':
+      return buildChickenWings(w, d, variant);
+    case 'bangkok-chicken':
+      return buildBangkokChicken(w);
+    case 'fish-and-chips':
+      return buildFishAndChips(w, d);
+    case 'soy-garlic-prawns':
+      return buildSoyGarlicPrawns(w);
+    default:
+      return buildPitaHummus(w, d);
+  }
+}
+
+/* ---------- GLB & USDZ Exporters (Lazy + Cached) ---------- */
+
+const glbCache = new Map();
+const gltfExporter = new GLTFExporter();
+const usdzExporter = new USDZExporter();
+
+export function exportDishGLBUrl(dish, variantModelKey) {
+  const key = `${dish.id}::${variantModelKey}::${dish.dimensions.plateWidthCm}x${dish.dimensions.plateDepthCm}`;
+  if (glbCache.has(key)) return Promise.resolve(glbCache.get(key));
+
+  const group = buildDishModel(dish, variantModelKey);
+  return new Promise((resolve, reject) => {
+    gltfExporter.parse(
+      group,
+      (binary) => {
+        const blob = new Blob([binary], { type: 'model/gltf-binary' });
+        const url = URL.createObjectURL(blob);
+        glbCache.set(key, url);
+        resolve(url);
+      },
+      (err) => reject(err),
+      { binary: true, onlyVisible: true }
+    );
+  });
+}
+
+export async function exportDishUSDZBlob(dish, variantModelKey) {
+  const group = buildDishModel(dish, variantModelKey);
+  const arraybuffer = await usdzExporter.parseAsync(group);
+  return new Blob([arraybuffer], { type: 'model/vnd.usdz+zip' });
+}
+
+export function clearModelCache() {
+  for (const url of glbCache.values()) {
+    URL.revokeObjectURL(url);
+  }
+  glbCache.clear();
+}
+
+/* ---------- Single Shared Offscreen Thumbnail Studio ---------- */
+
+let thumbRenderer = null;
+let thumbScene = null;
+let thumbCamera = null;
+const thumbQueue = [];
+let thumbBusy = false;
+
+function ensureThumbStudio() {
+  if (thumbRenderer) return;
+  thumbRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+  thumbRenderer.setSize(480, 320);
+  thumbRenderer.setPixelRatio(1);
+  thumbRenderer.toneMapping = THREE.ACESFilmicToneMapping;
+  thumbRenderer.toneMappingExposure = 1.15;
+  thumbRenderer.shadowMap.enabled = true;
+
+  thumbScene = new THREE.Scene();
+  thumbCamera = new THREE.PerspectiveCamera(34, 480 / 320, 0.05, 5);
+  thumbCamera.position.set(0.18, 0.25, 0.29);
+  thumbCamera.lookAt(0, 0.025, 0);
+
+  const keyLight = new THREE.DirectionalLight(0xfff1dd, 2.5);
+  keyLight.position.set(0.4, 0.7, 0.5);
+  keyLight.castShadow = true;
+  thumbScene.add(keyLight);
+
+  const fillLight = new THREE.DirectionalLight(0xffd9a8, 0.9);
+  fillLight.position.set(-0.5, 0.4, -0.3);
+  thumbScene.add(fillLight);
+
+  thumbScene.add(new THREE.HemisphereLight(0xfff6ea, 0x261d15, 1.1));
+}
+
+function processThumbQueue() {
+  if (thumbBusy || thumbQueue.length === 0) return;
+  thumbBusy = true;
+  ensureThumbStudio();
+
+  const { dish, variantKey, resolve } = thumbQueue.shift();
+  const model = buildDishModel(dish, variantKey);
+  thumbScene.add(model);
+
+  thumbRenderer.render(thumbScene, thumbCamera);
+  const dataUrl = thumbRenderer.domElement.toDataURL('image/webp', 0.86);
+
+  thumbScene.remove(model);
+  thumbBusy = false;
+  resolve(dataUrl);
+
+  requestAnimationFrame(processThumbQueue);
+}
+
+export function renderDishThumbnail(dish, variantKey) {
+  return new Promise((resolve) => {
+    thumbQueue.push({ dish, variantKey, resolve });
+    processThumbQueue();
+  });
+}
+
+5. ar-fallback.js
+
+/**
+ * Live Camera AR Fallback Module
+ * Activates rear mobile camera via getUserMedia, composites a real-time
+ * shadow-casting 1:1 Three.js dish onto the video feed, adapts perspective
+ * with DeviceOrientation, and handles camera permission errors gracefully.
+ */
+
+import * as THREE from 'three';
+import { buildDishModel } from './food-models.js';
+
+export class LiveCameraARController {
+  constructor({ videoEl, canvasEl, errorEl, errorTitleEl, errorMsgEl }) {
+    this.videoEl = videoEl;
+    this.canvasEl = canvasEl;
+    this.errorEl = errorEl;
+    this.errorTitleEl = errorTitleEl;
+    this.errorMsgEl = errorMsgEl;
+
+    this.stream = null;
+    this.renderer = null;
+    this.scene = null;
+    this.camera = null;
+    this.dishRoot = null;
+    this.dishMesh = null;
+    this.rafId = null;
+    this.interactionMode = 'move'; // 'move' | 'rotate'
+    this.scaleLocked = true;
+
+    this.state = {
+      x: 0,
+      z: -0.58,
+      rotY: 0.3,
+      scale: 1,
+      tiltX: 0.45
+    };
+
+    this.pointerDown = false;
+    this.lastX = 0;
+    this.lastY = 0;
+    this.pinchDist = 0;
+
+    this._onResize = this._resize.bind(this);
+    this._onOrientation = this._handleOrientation.bind(this);
+    this._bindCanvasEvents();
+  }
+
+  async start(dish, variantKey, scaleLocked = true) {
+    this.scaleLocked = scaleLocked;
+    this.errorEl.classList.add('hidden');
+    this.resetPosition();
+
+    try {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        throw new Error('UNSUPPORTED_CONTEXT');
+      }
+      this.stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
+        audio: false
+      });
+      this.videoEl.srcObject = this.stream;
+      await this.videoEl.play();
+    } catch (err) {
+      this._showCameraError(err);
+      return false;
+    }
+
+    this._initScene();
+    this.setDish(dish, variantKey);
+    window.addEventListener('resize', this._onResize);
+    window.addEventListener('deviceorientation', this._onOrientation);
+    this._animate();
+    return true;
+  }
+
+  stop() {
+    if (this.rafId) cancelAnimationFrame(this.rafId);
+    this.rafId = null;
+
+    if (this.stream) {
+      this.stream.getTracks().forEach((t) => t.stop());
+      this.stream = null;
+    }
+    this.videoEl.srcObject = null;
+
+    window.removeEventListener('resize', this._onResize);
+    window.removeEventListener('deviceorientation', this._onOrientation);
+
+    if (this.renderer) {
+      this.renderer.dispose();
+      this.renderer = null;
+    }
+  }
+
+  setDish(dish, variantKey) {
+    if (!this.dishRoot) return;
+    if (this.dishMesh) this.dishRoot.remove(this.dishMesh);
+    this.dishMesh = buildDishModel(dish, variantKey);
+    this.dishRoot.add(this.dishMesh);
+  }
+
+  setMode(mode) {
+    this.interactionMode = mode;
+  }
+
+  setScaleLocked(locked) {
+    this.scaleLocked = locked;
+    if (locked) this.state.scale = 1;
+  }
+
+  resetPosition() {
+    this.state.x = 0;
+    this.state.z = -0.58;
+    this.state.rotY = 0.35;
+    this.state.scale = 1;
+  }
+
+  _initScene() {
+    if (this.renderer) return;
+    this.renderer = new THREE.WebGLRenderer({
+      canvas: this.canvasEl,
+      alpha: true,
+      antialias: true
+    });
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = 1.1;
+
+    this.scene = new THREE.Scene();
+    this.camera = new THREE.PerspectiveCamera(48, 1, 0.05, 10);
+
+    const sun = new THREE.DirectionalLight(0xfff4e4, 2.4);
+    sun.position.set(0.6, 1.4, 0.5);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(1024, 1024);
+    this.scene.add(sun);
+    this.scene.add(new THREE.HemisphereLight(0xffffff, 0x3b2f24, 1.15));
+
+    // Transparent shadow-catcher plane representing the dining table
+    const tablePlane = new THREE.Mesh(
+      new THREE.PlaneGeometry(3, 3),
+      new THREE.ShadowMaterial({ opacity: 0.42 })
+    );
+    tablePlane.rotation.x = -Math.PI / 2;
+    tablePlane.receiveShadow = true;
+
+    this.dishRoot = new THREE.Group();
+    this.dishRoot.add(tablePlane);
+    this.scene.add(this.dishRoot);
+
+    this._resize();
+  }
+
+  _resize() {
+    if (!this.renderer || !this.camera) return;
+    const w = this.canvasEl.clientWidth || 360;
+    const h = this.canvasEl.clientHeight || 480;
+    this.renderer.setSize(w, h, false);
+    this.camera.aspect = w / h;
+    this.camera.updateProjectionMatrix();
+  }
+
+  _handleOrientation(e) {
+    if (typeof e.beta === 'number') {
+      const clamped = Math.max(15, Math.min(82, e.beta));
+      this.state.tiltX = THREE.MathUtils.degToRad(90 - clamped * 0.72);
+    }
+  }
+
+  _animate() {
+    this.rafId = requestAnimationFrame(() => this._animate());
+    if (!this.renderer || !this.dishRoot) return;
+
+    const camDist = Math.abs(this.state.z);
+    this.camera.position.set(0, Math.sin(this.state.tiltX) * camDist * 0.9, Math.cos(this.state.tiltX) * camDist);
+    this.camera.lookAt(this.state.x, 0.015, 0);
+
+    this.dishRoot.position.set(this.state.x, 0, 0);
+    this.dishRoot.rotation.y = this.state.rotY;
+    this.dishRoot.scale.setScalar(this.state.scale);
+
+    this.renderer.render(this.scene, this.camera);
+  }
+
+  _bindCanvasEvents() {
+    this.canvasEl.addEventListener('pointerdown', (e) => {
+      this.pointerDown = true;
+      this.lastX = e.clientX;
+      this.lastY = e.clientY;
+    });
+    window.addEventListener('pointerup', () => {
+      this.pointerDown = false;
+    });
+    this.canvasEl.addEventListener('pointermove', (e) => {
+      if (!this.pointerDown) return;
+      const dx = e.clientX - this.lastX;
+      const dy = e.clientY - this.lastY;
+      this.lastX = e.clientX;
+      this.lastY = e.clientY;
+
+      if (this.interactionMode === 'rotate') {
+        this.state.rotY += dx * 0.012;
+      } else {
+        this.state.x = THREE.MathUtils.clamp(this.state.x + dx * 0.0012, -0.35, 0.35);
+        this.state.z = THREE.MathUtils.clamp(this.state.z + dy * 0.0015, -1.25, -0.32);
+      }
+    });
+
+    this.canvasEl.addEventListener(
+      'wheel',
+      (e) => {
+        e.preventDefault();
+        if (this.scaleLocked) {
+          this.state.z = THREE.MathUtils.clamp(this.state.z - e.deltaY * 0.0008, -1.35, -0.3);
+        } else {
+          this.state.scale = THREE.MathUtils.clamp(this.state.scale - e.deltaY * 0.001, 0.55, 1.75);
+        }
+      },
+      { passive: false }
+    );
+
+    this.canvasEl.addEventListener(
+      'touchmove',
+      (e) => {
+        if (e.touches.length === 2 && !this.scaleLocked) {
+          const dist = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY
+          );
+          if (this.pinchDist) {
+            const ratio = dist / this.pinchDist;
+            this.state.scale = THREE.MathUtils.clamp(this.state.scale * ratio, 0.55, 1.75);
+          }
+          this.pinchDist = dist;
+        }
+      },
+      { passive: true }
+    );
+    this.canvasEl.addEventListener('touchend', () => {
+      this.pinchDist = 0;
+    });
+  }
+
+  _showCameraError(err) {
+    this.errorEl.classList.remove('hidden');
+    if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
+      this.errorTitleEl.textContent = 'Camera Permission Denied';
+      this.errorMsgEl.textContent =
+        'Enable camera permission in your browser site settings, then tap Retry Camera.';
+    } else if (err.message === 'UNSUPPORTED_CONTEXT' || !window.isSecureContext) {
+      this.errorTitleEl.textContent = 'HTTPS Required for Camera AR';
+      this.errorMsgEl.textContent =
+        'Mobile browsers require HTTPS (or localhost) to access the camera. You can still inspect the dish in 360° 3D Studio View.';
+    } else {
+      this.errorTitleEl.textContent = 'No Camera Detected';
+      this.errorMsgEl.textContent =
+        'Could not open the rear camera on this device. Switch back to 3D View to rotate and zoom.';
+    }
+  }
+}
+
+6. app.js
+
+import { DEFAULT_DISHES, MENU_CATEGORIES } from './menu-data.js';
+import {
+  clearModelCache,
+  exportDishGLBUrl,
+  exportDishUSDZBlob,
+  renderDishThumbnail
+} from './food-models.js';
+import { LiveCameraARController } from './ar-fallback.js';
+
+const STORAGE_KEY = 'plates_ar_owner_calibrations_v1';
+
+const ICON_MAP = {
+  veg: { symbol: '🌿', label: 'Vegetarian' },
+  healthy: { symbol: '💚', label: 'Wholesome' },
+  spicy: { symbol: '🌶️', label: 'Spicy' },
+  gluten: { symbol: '🌾', label: 'Contains Gluten' },
+  chef: { symbol: '🍽️', label: "Chef's Specialty" }
+};
+
+function loadDishes() {
+  const clone = structuredClone(DEFAULT_DISHES);
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    clone.forEach((dish) => {
+      if (saved[dish.id]) {
+        Object.assign(dish.dimensions, saved[dish.id].dimensions || {});
+        dish.customGlbUrl = saved[dish.id].customGlbUrl || '';
+        dish.customUsdzUrl = saved[dish.id].customUsdzUrl || '';
+      }
+    });
+  } catch {
+    // Ignore storage read errors
+  }
+  return clone;
+}
+
+let dishes = loadDishes();
+let activeCategory = 'all';
+let searchQuery = '';
+let selectedDish = null;
+let selectedVariantIdx = {}; // Preserves each dish's chosen variant across modal open/close
+const thumbCache = new Map();
+
+// DOM Refs
+const menuGrid = document.getElementById('menu-grid');
+const categoryPillsEl = document.getElementById('category-pills');
+const searchInput = document.getElementById('search-input');
+const clearSearchBtn = document.getElementById('clear-search');
+const resultsCountEl = document.getElementById('results-count');
+const emptyStateEl = document.getElementById('empty-state');
+const resetFiltersBtn = document.getElementById('reset-filters-btn');
+
+const arModal = document.getElementById('ar-modal');
+const mv = document.getElementById('dish-model-viewer');
+const mvWrapper = document.getElementById('mv-wrapper');
+const mvLoading = document.getElementById('mv-loading');
+const scaleMatOverlay = document.getElementById('scale-mat-overlay');
+const scaleMatLabel = document.getElementById('scale-mat-label');
+const scaleMatToggle = document.getElementById('scale-mat-toggle');
+const arScaleLockInput = document.getElementById('ar-scale-lock');
+const arCapHint = document.getElementById('ar-capability-hint');
+
+const camArView = document.getElementById('cam-ar-view');
+const camController = new LiveCameraARController({
+  videoEl: document.getElementById('cam-video'),
+  canvasEl: document.getElementById('cam-canvas'),
+  errorEl: document.getElementById('cam-ar-error'),
+  errorTitleEl: document.getElementById('cam-ar-error-title'),
+  errorMsgEl: document.getElementById('cam-ar-error-msg')
+});
+
+/* ---------- Category Filters & Menu Rendering ---------- */
+
+function renderCategories() {
+  categoryPillsEl.innerHTML = MENU_CATEGORIES.map(
+    (cat) => `
+    <button
+      class="cat-pill ${cat.id === activeCategory ? 'active' : ''}"
+      data-cat="${cat.id}"
+      type="button"
+      role="tab"
+      aria-selected="${cat.id === activeCategory}"
+    >${cat.label}</button>`
+  ).join('');
+}
+
+function getFilteredDishes() {
+  const q = searchQuery.trim().toLowerCase();
+  return dishes.filter((d) => {
+    const matchesCat = activeCategory === 'all' || d.filterTags.includes(activeCategory);
+    if (!matchesCat) return false;
+    if (!q) return true;
+    return (
+      d.name.toLowerCase().includes(q) ||
+      d.description.toLowerCase().includes(q) ||
+      d.ingredients.some((i) => i.toLowerCase().includes(q)) ||
+      d.variants.some((v) => v.label.toLowerCase().includes(q))
+    );
+  });
+}
+
+function formatDimensions(dim) {
+  return dim.plateWidthCm === dim.plateDepthCm
+    ? `${dim.plateWidthCm} cm Ø`
+    : `${dim.plateWidthCm} × ${dim.plateDepthCm} cm`;
+}
+
+const thumbObserver = new IntersectionObserver(
+  (entries) => {
+    entries.forEach(async (entry) => {
+      if (!entry.isIntersecting) return;
+      const img = entry.target;
+      thumbObserver.unobserve(img);
+      const dish = dishes.find((d) => d.id === img.dataset.dishId);
+      if (!dish) return;
+      const vKey = dish.variants[selectedVariantIdx[dish.id] || 0].modelVariant;
+      const cacheKey = `${dish.id}::${vKey}`;
+
+      const src = thumbCache.get(cacheKey) || (await renderDishThumbnail(dish, vKey));
+      thumbCache.set(cacheKey, src);
+      img.src = src;
+      img.onload = () => {
+        img.classList.add('loaded');
+        img.parentElement.querySelector('.thumb-placeholder')?.classList.add('hidden');
+      };
+    });
+  },
+  { rootMargin: '140px' }
+);
+
+function renderMenu() {
+  const list = getFilteredDishes();
+  resultsCountEl.textContent = `Showing ${list.length} of ${dishes.length} plates`;
+  emptyStateEl.classList.toggle('hidden', list.length > 0);
+  menuGrid.innerHTML = '';
+
+  list.forEach((dish, idx) => {
+    const activeVIdx = selectedVariantIdx[dish.id] || 0;
+    const card = document.createElement('article');
+    card.className = 'dish-card';
+    card.style.animationDelay = `${Math.min(idx * 35, 240)}ms`;
+
+    const iconsHtml = dish.icons
+      .map((k) => `<span title="${ICON_MAP[k].label}">${ICON_MAP[k].symbol}</span>`)
+      .join('');
+
+    const variantsHtml = dish.variants
+      .map(
+        (v, vIdx) => `
+      <button
+        class="variant-chip ${vIdx === activeVIdx ? 'active' : ''}"
+        type="button"
+        data-dish-id="${dish.id}"
+        data-v-idx="${vIdx}"
+      >
+        <span>${v.label}</span>
+        <strong>₹${v.price}</strong>
+      </button>`
+      )
+      .join('');
+
+    card.innerHTML = `
+      <div class="dish-thumb-wrap">
+        <div class="thumb-placeholder">Rendering 3D Plate…</div>
+        <img class="dish-thumb-img" data-dish-id="${dish.id}" alt="${dish.name}" />
+        <div class="thumb-top-badges">
+          ${iconsHtml ? `<span class="badge-icons">${iconsHtml}</span>` : '<span></span>'}
+          <span class="badge-dim">${formatDimensions(dish.dimensions)}</span>
+        </div>
+      </div>
+
+      <div class="dish-body">
+        <div class="dish-title-row">
+          <h3 class="dish-title">${dish.name}</h3>
+        </div>
+        <p class="dish-desc">${dish.description}</p>
+        ${dish.subnote ? `<p class="dish-subnote">${dish.subnote}</p>` : ''}
+
+        <div class="card-variants">${variantsHtml}</div>
+
+        <div class="dish-card-actions">
+          <button class="btn btn-gold btn-view-3d" type="button" data-dish-id="${dish.id}">
+            View in 3D
+          </button>
+          <button class="btn btn-ghost btn-quick-ar" type="button" data-dish-id="${dish.id}" title="Open straight in AR">
+            AR
+          </button>
+        </div>
+      </div>
+    `;
+
+    menuGrid.appendChild(card);
+    thumbObserver.observe(card.querySelector('.dish-thumb-img'));
+  });
+}
+
+/* ---------- 3D & AR Modal Control ---------- */
+
+async function loadModelIntoViewer(dish, variantIdx) {
+  const variant = dish.variants[variantIdx];
+  mvLoading.classList.remove('hidden');
+
+  try {
+    const glbUrl = dish.customGlbUrl || (await exportDishGLBUrl(dish, variant.modelVariant));
+    mv.src = glbUrl;
+
+    if (dish.customUsdzUrl) {
+      mv.setAttribute('ios-src', dish.customUsdzUrl);
+    } else {
+      mv.removeAttribute('ios-src');
+    }
+
+    mv.setAttribute('ar-scale', arScaleLockInput.checked ? 'fixed' : 'auto');
+    mv.alt = `${dish.name} (${variant.label}) 3D model`;
+  } finally {
+    mv.addEventListener('load', () => mvLoading.classList.add('hidden'), { once: true });
+    setTimeout(() => mvLoading.classList.add('hidden'), 1500);
+  }
+}
+
+function updateModalInfo(dish, variantIdx) {
+  const variant = dish.variants[variantIdx];
+  document.getElementById('modal-dish-title').textContent = dish.name;
+  document.getElementById('modal-dish-desc').textContent = dish.description;
+  document.getElementById('modal-dish-price').textContent = `₹${variant.price}`;
+  document.getElementById('modal-dish-icons').innerHTML = dish.icons
+    .map((k) => `<span title="${ICON_MAP[k].label}">${ICON_MAP[k].symbol}</span>`)
+    .join(' ');
+
+  document.getElementById('modal-dish-ingredients').innerHTML = dish.ingredients
+    .map((item) => `<li>${item}</li>`)
+    .join('');
+
+  const dim = dish.dimensions;
+  document.getElementById('modal-dim-plate').textContent = formatDimensions(dim);
+  document.getElementById('modal-dim-food').textContent =
+    `${Math.round(dim.plateWidthCm * 0.85)} × ${Math.round(dim.plateDepthCm * 0.82)} × ${dim.foodHeightCm} cm`;
+  document.getElementById('modal-dim-weight').textContent = `${dim.portionGrams} g`;
+
+  scaleMatLabel.textContent = `True Scale: ${formatDimensions(dim)} · Height ${dim.foodHeightCm} cm`;
+  document.getElementById('ar-overlay-title').textContent = `${dish.name} (${variant.label})`;
+  document.getElementById('ar-overlay-dims').textContent = formatDimensions(dim);
+
+  // Render Modal Variant Switcher
+  const pillsEl = document.getElementById('modal-variant-pills');
+  pillsEl.innerHTML = dish.variants
+    .map(
+      (v, idx) => `
+    <button
+      class="variant-chip ${idx === variantIdx ? 'active' : ''}"
+      type="button"
+      data-modal-v="${idx}"
+    >
+      <span>${v.label}</span>
+      <strong>₹${v.price}</strong>
+    </button>`
+    )
+    .join('');
+}
+
+async function openDishModal(dishId, autoStartAR = false) {
+  const dish = dishes.find((d) => d.id === dishId);
+  if (!dish) return;
+
+  selectedDish = dish;
+  const vIdx = selectedVariantIdx[dish.id] || 0;
+
+  stopCameraFallback();
+  updateModalInfo(dish, vIdx);
+  arModal.classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+
+  await loadModelIntoViewer(dish, vIdx);
+  updateARHint();
+
+  if (autoStartAR) {
+    triggerARExperience();
+  }
+}
+
+function closeDishModal() {
+  stopCameraFallback();
+  mv.autoRotate = false;
+  document.getElementById('btn-auto-rotate').classList.remove('active');
+  arModal.classList.add('hidden');
+  document.body.style.overflow = '';
+}
+
+function updateARHint() {
+  if (mv.canActivateAR) {
+    arCapHint.textContent =
+      'Native Table AR ready (WebXR / Scene Viewer / Apple Quick Look) at 1:1 physical dimensions.';
+  } else {
+    arCapHint.textContent =
+      'This browser uses Live Camera AR Fallback — tap "View in AR" to open your camera.';
+  }
+}
+
+async function triggerARExperience() {
+  if (!selectedDish) return;
+  if (mv.canActivateAR) {
+    try {
+      await mv.activateAR();
+      return;
+    } catch {
+      // Fall through to Live Camera AR
+    }
+  }
+  startCameraFallback();
+}
+
+async function startCameraFallback() {
+  if (!selectedDish) return;
+  const vIdx = selectedVariantIdx[selectedDish.id] || 0;
+  const variantKey = selectedDish.variants[vIdx].modelVariant;
+
+  mvWrapper.classList.add('hidden');
+  camArView.classList.remove('hidden');
+  document.getElementById('cam-scale-badge').textContent = arScaleLockInput.checked
+    ? '1:1 Locked'
+    : 'Pinch Resize';
+  await camController.start(selectedDish, variantKey, arScaleLockInput.checked);
+}
+
+function stopCameraFallback() {
+  camController.stop();
+  camArView.classList.add('hidden');
+  mvWrapper.classList.remove('hidden');
+}
+
+/* ---------- Event Listeners ---------- */
+
+categoryPillsEl.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-cat]');
+  if (!btn) return;
+  activeCategory = btn.dataset.cat;
+  renderCategories();
+  renderMenu();
+});
+
+searchInput.addEventListener('input', () => {
+  searchQuery = searchInput.value;
+  clearSearchBtn.classList.toggle('hidden', !searchQuery);
+  renderMenu();
+});
+
+clearSearchBtn.addEventListener('click', () => {
+  searchInput.value = '';
+  searchQuery = '';
+  clearSearchBtn.classList.add('hidden');
+  renderMenu();
+});
+
+resetFiltersBtn.addEventListener('click', () => {
+  activeCategory = 'all';
+  searchQuery = '';
+  searchInput.value = '';
+  clearSearchBtn.classList.add('hidden');
+  renderCategories();
+  renderMenu();
+});
+
+menuGrid.addEventListener('click', (e) => {
+  const variantBtn = e.target.closest('.variant-chip');
+  if (variantBtn) {
+    const id = variantBtn.dataset.dishId;
+    const vIdx = Number(variantBtn.dataset.vIdx);
+    selectedVariantIdx[id] = vIdx;
+    renderMenu();
+    return;
+  }
+
+  const view3dBtn = e.target.closest('.btn-view-3d');
+  if (view3dBtn) {
+    openDishModal(view3dBtn.dataset.dishId, false);
+    return;
+  }
+
+  const quickArBtn = e.target.closest('.btn-quick-ar');
+  if (quickArBtn) {
+    openDishModal(quickArBtn.dataset.dishId, true);
+  }
+});
+
+document.getElementById('modal-variant-pills').addEventListener('click', async (e) => {
+  const btn = e.target.closest('[data-modal-v]');
+  if (!btn || !selectedDish) return;
+  const idx = Number(btn.dataset.modalV);
+  selectedVariantIdx[selectedDish.id] = idx;
+  updateModalInfo(selectedDish, idx);
+  renderMenu(); // Keep card selection synced when returning to menu
+  await loadModelIntoViewer(selectedDish, idx);
+  if (!camArView.classList.contains('hidden')) {
+    camController.setDish(selectedDish, selectedDish.variants[idx].modelVariant);
+  }
+});
+
+document.getElementById('close-modal-btn').addEventListener('click', closeDishModal);
+document.getElementById('btn-return-menu').addEventListener('click', closeDishModal);
+document.getElementById('modal-backdrop').addEventListener('click', closeDishModal);
+
+document.getElementById('btn-trigger-ar').addEventListener('click', triggerARExperience);
+document.getElementById('btn-live-cam-ar').addEventListener('click', startCameraFallback);
+document.getElementById('cam-close-btn').addEventListener('click', stopCameraFallback);
+document.getElementById('cam-back-3d-btn').addEventListener('click', stopCameraFallback);
+document.getElementById('cam-retry-btn').addEventListener('click', startCameraFallback);
+
+document.getElementById('ar-exit-btn').addEventListener('click', () => {
+  mv.dismissPoster?.();
+});
+
+// Camera Presets
+const presetBtns = ['cam-preset-dining', 'cam-preset-top', 'cam-preset-side'];
+function setPreset(activeId, orbit) {
+  presetBtns.forEach((id) => document.getElementById(id).classList.toggle('active', id === activeId));
+  mv.cameraOrbit = orbit;
+}
+document.getElementById('cam-preset-dining').addEventListener('click', () => setPreset('cam-preset-dining', '26deg 56deg 112%'));
+document.getElementById('cam-preset-top').addEventListener('click', () => setPreset('cam-preset-top', '0deg 10deg 115%'));
+document.getElementById('cam-preset-side').addEventListener('click', () => setPreset('cam-preset-side', '15deg 82deg 105%'));
+
+document.getElementById('btn-auto-rotate').addEventListener('click', (e) => {
+  mv.autoRotate = !mv.autoRotate;
+  e.currentTarget.classList.toggle('active', mv.autoRotate);
+});
+
+scaleMatToggle.addEventListener('click', () => {
+  scaleMatOverlay.classList.toggle('hidden');
+  scaleMatToggle.classList.toggle('active', !scaleMatOverlay.classList.contains('hidden'));
+});
+
+arScaleLockInput.addEventListener('change', () => {
+  const locked = arScaleLockInput.checked;
+  mv.setAttribute('ar-scale', locked ? 'fixed' : 'auto');
+  camController.setScaleLocked(locked);
+  document.getElementById('cam-scale-badge').textContent = locked ? '1:1 Locked' : 'Pinch Resize';
+});
+
+// Camera AR Modes
+const modeMoveBtn = document.getElementById('cam-mode-move');
+const modeRotBtn = document.getElementById('cam-mode-rotate');
+modeMoveBtn.addEventListener('click', () => {
+  camController.setMode('move');
+  modeMoveBtn.classList.add('active');
+  modeRotBtn.classList.remove('active');
+});
+modeRotBtn.addEventListener('click', () => {
+  camController.setMode('rotate');
+  modeRotBtn.classList.add('active');
+  modeMoveBtn.classList.remove('active');
+});
+document.getElementById('cam-reset-pos').addEventListener('click', () => camController.resetPosition());
+
+/* ---------- Owner Calibration Studio ---------- */
+
+const ownerModal = document.getElementById('owner-modal');
+const ownerSelect = document.getElementById('owner-dish-select');
+const ownerPlateW = document.getElementById('owner-plate-w');
+const ownerPlateD = document.getElementById('owner-plate-d');
+const ownerFoodH = document.getElementById('owner-food-h');
+const ownerWeight = document.getElementById('owner-weight');
+const ownerGlbUrl = document.getElementById('owner-glb-url');
+const ownerUsdzUrl = document.getElementById('owner-usdz-url');
+
+function populateOwnerForm(dishId) {
+  const d = dishes.find((x) => x.id === dishId) || dishes[0];
+  ownerPlateW.value = d.dimensions.plateWidthCm;
+  ownerPlateD.value = d.dimensions.plateDepthCm;
+  ownerFoodH.value = d.dimensions.foodHeightCm;
+  ownerWeight.value = d.dimensions.portionGrams;
+  ownerGlbUrl.value = d.customGlbUrl || '';
+  ownerUsdzUrl.value = d.customUsdzUrl || '';
+}
+
+document.getElementById('owner-btn').addEventListener('click', () => {
+  ownerSelect.innerHTML = dishes.map((d) => `<option value="${d.id}">${d.name}</option>`).join('');
+  if (selectedDish) ownerSelect.value = selectedDish.id;
+  populateOwnerForm(ownerSelect.value);
+  ownerModal.classList.remove('hidden');
+});
+
+ownerSelect.addEventListener('change', () => populateOwnerForm(ownerSelect.value));
+document.getElementById('close-owner-btn').addEventListener('click', () => ownerModal.classList.add('hidden'));
+document.getElementById('owner-backdrop').addEventListener('click', () => ownerModal.classList.add('hidden'));
+
+document.getElementById('owner-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const d = dishes.find((x) => x.id === ownerSelect.value);
+  if (!d) return;
+
+  d.dimensions.plateWidthCm = Number(ownerPlateW.value);
+  d.dimensions.plateDepthCm = Number(ownerPlateD.value);
+  d.dimensions.foodHeightCm = Number(ownerFoodH.value);
+  d.dimensions.portionGrams = Number(ownerWeight.value);
+  d.customGlbUrl = ownerGlbUrl.value.trim();
+  d.customUsdzUrl = ownerUsdzUrl.value.trim();
+
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+  saved[d.id] = {
+    dimensions: d.dimensions,
+    customGlbUrl: d.customGlbUrl,
+    customUsdzUrl: d.customUsdzUrl
+  };
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+
+  clearModelCache();
+  thumbCache.clear();
+  renderMenu();
+  ownerModal.classList.add('hidden');
+});
+
+document.getElementById('owner-reset-btn').addEventListener('click', () => {
+  localStorage.removeItem(STORAGE_KEY);
+  clearModelCache();
+  thumbCache.clear();
+  dishes = loadDishes();
+  populateOwnerForm(ownerSelect.value);
+  renderMenu();
+});
+
+document.getElementById('owner-export-glb').addEventListener('click', async () => {
+  const d = dishes.find((x) => x.id === ownerSelect.value);
+  if (!d) return;
+  const vKey = d.variants[selectedVariantIdx[d.id] || 0].modelVariant;
+  const url = await exportDishGLBUrl(d, vKey);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${d.id}-${vKey}.glb`;
+  a.click();
+});
+
+document.getElementById('owner-export-usdz').addEventListener('click', async () => {
+  const d = dishes.find((x) => x.id === ownerSelect.value);
+  if (!d) return;
+  const vKey = d.variants[selectedVariantIdx[d.id] || 0].modelVariant;
+  const blob = await exportDishUSDZBlob(d, vKey);
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${d.id}-${vKey}.usdz`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+});
+
+/* ---------- Boot ---------- */
+renderCategories();
+renderMenu();
+
+How to Run & Test Locally
+
+Because the site uses ES Modules, WebXR, and camera permissions (getUserMedia),
+serve the folder over localhost or HTTPS:
+
+# Inside your project folder:
+npx serve .
+
+  - Desktop: Open http://localhost:3000 to inspect all 11 plates, switch
+    variants (Paneer vs Mushroom, American Hot Sauce vs Korean Gochujang Sauce),
+    rotate 360°, view top-down/side angles, or test Live Camera AR with a
+    webcam.
+  - Mobile (Android Chrome / iPhone Safari): Deploy over HTTPS (e.g., Vercel,
+    Netlify, Cloudflare Pages, or an ngrok tunnel) and tap View in AR to launch
+    WebXR / Google Scene Viewer on Android or Apple Quick Look on iOS at true
+    1:1 serving dimensions.
+  - Photogrammetry Upgrade Path: Whenever you scan your real kitchen plates into
+    .glb or .usdz files, paste their URLs in Owner Studio (or export the
+    built-in .glb / .usdz files directly from Owner Studio).
